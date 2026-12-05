@@ -4,7 +4,7 @@ Windows practice PC (xocrange ADR 0021). Every output quoted here was measured o
 from rev02_common import *
 b=Chapter(1,'Windows 실습 PC와 이벤트 로그');c=b.command
 fig=lambda name,cap:image(f'assets/figures/rev02/chapter01/{name}.png',cap)
-screen=lambda name,cap,**kw:image(f'assets/screens/rev02/chapter01/{name}.png',cap,**kw)
+from chapter01_screens import screen, ref
 from chapter01_measured import *   # measured outputs and the release file name (filled after measuring)
 CORE='Core VM · ccc 터미널';SIEM='siem 컨테이너 · 셸';HOST='독자 PC · 관리자 PowerShell';WPS='Windows 실습 PC · 관리자 PowerShell';DISC='독자 PC · Discover'
 
@@ -50,7 +50,7 @@ b.section('일러두기',
  ['Wazuh 화면','https://192.168.0.37/siem/'],
  ['Windows 컴퓨터 이름','OFFICE-WIN01'],
  ['Wazuh 에이전트 이름','office-win01']],[40,87]),
- p('입력할 때는 자신의 값으로 바꾼다. 기록 번호·시각·프로세스 ID는 실행할 때마다 다르다. 책의 값은 2026년 12월 5일 실습 환경에서 측정했다. Core와 Wazuh의 원본 기록은 UTC로, Windows 화면과 Discover는 한국 표준시(UTC+9)로 표시된다.'),
+ p('입력할 때는 자신의 값으로 바꾼다. 기록 번호·시각·프로세스 ID는 실행할 때마다 다르다. 책의 값은 2026년 12월 5일(UTC) 실습 환경에서 측정했다. Core와 Wazuh의 원본 기록은 UTC로, Windows 화면과 Discover는 한국 표준시(UTC+9)로 표시된다.'),
  brk=True,level='chapter')
 
 b.section('목차',
@@ -100,7 +100,7 @@ b.section('1.1  시작 전 점검',
  ['릴리스 저장소','github.com/mrgrit/hack_ir_book1'],
  ['파일 이름',RELEASE+'.tar.gz'],
  ['SHA-256',RELEASE_SHA]],[30,97]),
- c('mkdir -p ~/xoc-release && cd ~/xoc-release\nV='+RELEASE+'\nU=https://github.com/mrgrit/hack_ir_book1/\\\nreleases/download/'+RELEASE_TAG+'\ncurl -fLO $U/$V.tar.gz\ncurl -fLO $U/$V.tar.gz.sha256','릴리스 파일과 SHA-256 파일을 받는다.','V와 U는 파일 이름과 주소를 담는 셸 변수이다. curl의 -f는 서버 오류를 실패로 처리하고, -L은 GitHub의 이동 응답을 따라가며, -O는 주소의 파일 이름으로 저장한다.','~/xoc-release에 두 파일이 생긴다. ls -l로 .tar.gz의 크기가 0이 아닌지 본다.'),
+ c('mkdir -p ~/xoc-release\ncd ~/xoc-release\nV='+RELEASE+'\nU=https://github.com/mrgrit/hack_ir_book1/\\\nreleases/download/'+RELEASE_TAG+'\ncurl -fLO $U/$V.tar.gz\ncurl -fLO $U/$V.tar.gz.sha256','릴리스 파일과 SHA-256 파일을 받는다.','mkdir -p는 디렉터리를 만들고, 이미 있으면 그대로 둔다. cd는 그 디렉터리로 이동한다. V와 U는 파일 이름과 주소를 담는 셸 변수이다. curl의 -f는 서버 오류를 실패로 처리하고, -L은 GitHub의 이동 응답을 따라가며, -O는 주소의 파일 이름으로 저장한다.','~/xoc-release에 두 파일이 생긴다. ls -l로 .tar.gz의 크기가 0이 아닌지 본다.'),
  c('sha256sum -c $V.tar.gz.sha256\ntar -xzf $V.tar.gz\nsudo xoc update --source "$PWD/$V"','받은 파일을 검증하고 풀어서 Core를 업데이트한다.','sha256sum -c는 파일의 해시를 .sha256 파일의 값과 비교한다. tar -xzf는 gzip 압축 파일을 푼다. xoc update --source는 지정한 디렉터리의 소스로 설치본을 새로 만들고, 실패하면 이전 설치본으로 되돌린다.','첫 줄은 '+RELEASE+'.tar.gz: OK이다. OK가 아니면 풀지 말고 다시 받는다. 업데이트가 끝나면 status가 installed인 JSON이 나온다. 업데이트 중에는 Core의 서비스가 다시 시작되므로 Core 화면과 Wazuh가 몇 분 동안 응답하지 않는다.'),
  box('field','업데이트는 설치 전 상태를 /var/lib/xocrange/backups/에 저장한 뒤 진행한다. 그래도 큰 작업 전에는 VMware 스냅샷을 먼저 만든다. 업데이트가 끝나면 C01-01과 C01-03을 다시 실행해 같은 결과가 나오는지 확인한다.'))
 
@@ -133,7 +133,7 @@ b.section('1.3  중첩 가상화 켜기',
  ['VMware 프로세서','VM Settings → Processors','Virtualize Intel VT-x/EPT or AMD-V/RVI 선택']],[30,60,37]),
  p('메모리 무결성을 끄고 아래 명령을 실행한 뒤 독자 PC를 다시 시작한다. 그다음 Core VM을 끈 상태에서 VMware의 프로세서 설정을 바꾼다.'),
  c('bcdedit /set hypervisorlaunchtype off','독자 PC의 Windows가 부팅할 때 Hyper-V 하이퍼바이저를 실행하지 않게 한다.','bcdedit는 Windows 부팅 구성 데이터를 바꾸는 명령이다. hypervisorlaunchtype을 off로 하면 다음 부팅부터 하이퍼바이저가 실행되지 않는다.','작업을 완료했습니다(The operation completed successfully)가 출력된다. 바뀐 값은 다시 시작한 뒤 적용된다.',where=HOST),
- box('field','하이퍼바이저를 끄면 WSL 2, Windows Sandbox, Docker Desktop처럼 Hyper-V를 쓰는 기능이 동작하지 않는다. 되돌리려면 bcdedit /set hypervisorlaunchtype auto를 실행하고 다시 시작한다.'),
+ box('field','하이퍼바이저를 끄면 WSL 2, Windows Sandbox, Docker Desktop처럼 Hyper-V를 쓰는 기능이 동작하지 않는다. 원상복구하려면 bcdedit /set hypervisorlaunchtype auto를 실행하고 다시 시작한다.'),
  p('설정이 맞지 않으면 VMware가 Core VM을 켤 때 경고를 띄운다. 아래 두 문구가 나오면 독자 PC 설정부터 다시 확인한다.'),
  table(['VMware 메시지','원인'],[
  ['Virtualized Intel VT-x/EPT is not supported on this platform.','독자 PC에서 하이퍼바이저나 메모리 무결성이 켜져 있다.'],
@@ -159,7 +159,7 @@ b.section('1.4  Windows 설치하기',
  c('sudo xoc windows install','Windows 실습 PC를 설치하고 업무망에 연결한다.','xoc windows는 install·status·remove를 받는다. install은 위 아홉 단계를 실행하고 각 단계 앞에 UTC 시각과 단계 번호를 출력한다.','마지막 줄이 Windows practice PC is ready.이다. 7단계에서 20~40분을 기다린다. 이 동안 터미널을 닫지 않는다.'),
  p('설치 출력의 주요 부분이다. 시각은 UTC이다.'),
  code(WIN_INSTALL_OUTPUT),
- p('7단계 끝의 대괄호 줄은 Windows 안에서 setup.ps1이 남긴 기록이다. Sysmon64.exe의 서명이 Valid이고, 에이전트가 읽을 채널(localfile)이 일곱 개 등록된 것을 확인한다. 측정한 환경에서는 6단계 시작(13:09:45)부터 준비 완료까지 약 29분이 걸렸다.'),
+ p('7단계 끝의 대괄호 줄은 Windows 안에서 setup.ps1이 남긴 기록이다. Sysmon64.exe의 서명이 Valid이고, 에이전트가 읽을 채널(localfile)이 일곱 개 등록된 것을 확인한다. 책의 설치에서는 6단계 시작(13:09:45)부터 준비 완료까지 약 29분이 걸렸다.'),
  p('설치가 진행되는 동안 다른 터미널에서 진행 상태를 볼 수 있다.'),
  c('sudo xoc windows status','Windows 컨테이너, 네트워크, 설치 상태, 에이전트를 한 번에 확인한다.','status는 컨테이너 상태, 연결된 Docker 네트워크, 기본 경로, 설치 완료 여부(setup), 에이전트 줄을 출력한다.','설치 중에는 setup: in progress, 끝나면 setup: done이다. 설치가 끝난 뒤의 기준값은 1.5에서 본다.'))
 
@@ -175,30 +175,31 @@ b.section('1.5  설치 결과 확인',
  ['ID: 002, … Active','에이전트가 Manager에 연결되어 있다.']],[44,83]),
  p('Manager에서도 에이전트 목록을 다시 본다. C01-02로 siem 컨테이너에 들어가 C01-03을 실행한다.'),
  code('   ID: 000, Name: xoc-manager (server), IP: 127.0.0.1, Active/Local\n   ID: 001, Name: office-pc01, IP: any, Active\n   ID: 002, Name: office-win01, IP: any, Active'),
- p('IP가 any인 것은 에이전트를 등록할 때 주소를 고정하지 않았다는 뜻이다. 연결 주소가 아니다. Active는 Manager가 이 에이전트의 연결 신호를 받고 있다는 뜻이며, 모든 채널의 로그가 도착한다는 보장은 아니다. 채널별 도착은 1.9에서 확인한다.'),
+ p('IP의 any는 에이전트를 등록할 때 주소를 고정하지 않은 상태를 나타낸다. 연결 주소는 1.9의 agent.ip에서 본다. Active는 Manager가 이 에이전트의 연결 신호를 받고 있는 상태이다. 채널별 기록이 도착하는지는 1.9에서 archives로 확인한다.'),
  h('Discover에서 첫 경보 찾기'),
  p('Core 화면 왼쪽 메뉴의 SIEM으로 Wazuh에 들어가 Discover를 연다. 데이터 보기(index pattern)는 wazuh-alerts-*, 기간은 Last 24 hours로 둔다.'),
  c('agent.name: "office-win01"','Windows 실습 PC에서 온 경보만 고른다.','DQL에서 콜론(:)은 필드와 값을 잇고, 큰따옴표는 값을 문자열 그대로 비교하게 한다.',WIN_FIRST_ALERT_RESULT,where=DISC,prefix='Q'),
- screen('discover-office-win01','화면 1-1. agent.name: "office-win01" 검색 결과. 설치 뒤 시간이 지나면 60642(Software protection service scheduled successfully) 같은 주기 작업 경보가 계속 쌓인다.',role='screenshot'),
- p('측정한 환경에서 설치 직후 아무 작업도 하지 않은 35분 동안(13:38~14:13 UTC) 경보는 98건, 수준 3~12였다. 많이 나온 규칙은 다음과 같다.'),
+ screen('discover-office-win01','agent.name: "office-win01" 검색 결과.'),
+ p('설치 뒤 시간이 지나면 60642(Software protection service scheduled successfully) 같은 주기 작업 경보가 계속 쌓인다.'),
+ p('설치 직후 아무 작업도 하지 않은 35분 동안(13:38~14:13 UTC) 경보는 98건, 수준 3~12였다. 많이 나온 규칙은 다음과 같다.'),
  WIN_FIRST_ALERTS,
- box('blind','Windows가 남기는 이벤트 대부분은 경보가 되지 않는다. Wazuh 기본 규칙과 일치하지 않거나 수준이 0인 이벤트는 Manager가 받아도 경보 색인에 들어가지 않는다. 그래서 경보 수로 수집 여부를 판단하지 않는다. 받은 기록 전체는 1.9의 archives에서 확인한다.'))
+ box('blind','Windows가 남기는 이벤트 대부분은 경보가 되지 않는다. Wazuh 기본 규칙과 일치하지 않거나 수준이 0인 이벤트는 Manager가 받아도 경보 색인에 들어가지 않는다. 수집 여부는 경보 수 대신 1.9의 archives에서 확인한다.'))
 
 # ---- 1.6~1.9 (measured Windows outputs) are in chapter01_windows_rev02.py ----
 from chapter01_windows_rev02 import windows_sections
 windows_sections(b,c)
 
 b.section('1.10  기준 상태 남기기',
- p('이후 장의 실습은 Windows의 계정·서비스·레지스트리·로그를 바꾼다. 바뀐 것을 찾고 되돌리려면 바뀌기 전의 상태를 남겨 두어야 한다.'),
+ p('이후 장의 실습은 Windows의 계정·서비스·레지스트리·로그를 바꾼다. 바뀐 것을 찾고 원상복구하려면 바뀌기 전의 상태를 남겨 두어야 한다.'),
  h('Windows 디스크와 스냅샷'),
- p('Windows 실습 PC의 디스크는 Core VM의 /var/lib/xoc-windows에 있다. 설치 직후 측정한 크기는 11GB이다. sudo xoc windows remove는 컨테이너만 지우고 이 디스크는 남긴다. 다시 install을 실행하면 같은 디스크로 Windows를 켠다. 따라서 Windows 상태를 되돌리는 방법은 Core VM의 스냅샷이다.'),
- table(['스냅샷','시점','되돌아갈 때'],[
- ['xoc-ready','1권 1.8 · Core 설치 직후','Core 설치 직후로 되돌릴 때'],
- ['windows-ready','이 절 · Windows 실습 PC 확인 직후','2권 실습으로 바뀐 Windows를 되돌릴 때']],[28,48,51]),
+ p('Windows 실습 PC의 디스크는 Core VM의 /var/lib/xoc-windows에 있다. 설치 직후 측정한 크기는 11GB이다. sudo xoc windows remove는 컨테이너만 지우고 이 디스크는 남긴다. 다시 install을 실행하면 같은 디스크로 Windows를 켠다. 따라서 Windows 실습 PC의 원상복구는 Core VM의 스냅샷으로 한다.'),
+ table(['스냅샷','시점','원상복구할 때'],[
+ ['xoc-ready','1권 1.8 · Core 설치 직후','Core 설치 직후 상태가 필요할 때'],
+ ['windows-ready','이 절 · Windows 실습 PC 확인 직후','2권 실습으로 바뀐 Windows를 원상복구할 때']],[28,48,51]),
  p('Core VM을 정상 종료한 뒤 VMware에서 windows-ready 스냅샷을 만든다. Windows 컨테이너는 종료 대기 시간 120초, 재시작 정책 unless-stopped로 만들어져 있다. Core VM이 꺼질 때 Docker가 컨테이너에 종료 신호를 보내면 컨테이너가 Windows를 정상 종료한다. Core VM이 켜지면 Docker가 컨테이너를 다시 시작한다.'),
- c('sudo shutdown -h now','스냅샷을 만들기 위해 Core VM을 정상 종료한다.','shutdown -h now는 지금 바로 종료 절차를 시작한다. 실행 중인 서비스와 컨테이너를 멈춘 뒤 전원을 끈다. 측정한 환경에서 Windows 컨테이너가 멈추는 데 약 9초가 걸렸다.','SSH 연결이 끊기고 VMware에서 VM이 꺼진 상태로 바뀐다.'),
- c('sudo xoc windows status','스냅샷을 만들고 Core VM을 다시 켠 뒤 Windows 실습 PC가 돌아왔는지 확인한다.','1.5의 상태 확인과 같다.','에이전트 줄이 Active이다. 측정한 환경에서 컨테이너가 시작되고 약 30초 뒤에 에이전트가 Manager에 다시 연결되었다. Disconnected이면 1분 뒤 다시 실행한다.'),
- box('field','스냅샷으로 되돌리면 그 이후 Manager와 Indexer에 저장된 기록도 함께 사라진다. 조사에 필요한 기록과 메모는 되돌리기 전에 독자 PC로 옮긴다.'),
+ c('sudo shutdown -h now','스냅샷을 만들기 위해 Core VM을 정상 종료한다.','shutdown -h now는 지금 바로 종료 절차를 시작한다. 실행 중인 서비스와 컨테이너를 멈춘 뒤 전원을 끈다. 책의 환경에서 Windows 컨테이너가 멈추는 데 약 9초가 걸렸다.','SSH 연결이 끊기고 VMware에서 VM이 꺼진 상태로 바뀐다.'),
+ c('sudo xoc windows status','스냅샷을 만들고 Core VM을 다시 켠 뒤 Windows 실습 PC가 돌아왔는지 확인한다.','1.5의 상태 확인과 같다.','에이전트 줄이 Active이다. 컨테이너가 시작되고 약 30초 뒤에 에이전트가 Manager에 다시 연결된다. Disconnected이면 1분 뒤 다시 실행한다.'),
+ box('field','스냅샷으로 원상복구하면 그 이후 Manager와 Indexer에 저장된 기록도 함께 사라진다. 조사에 필요한 기록과 메모는 원상복구 전에 독자 PC로 옮긴다.'),
  h('사건 노트'),
  p('1권의 사건 노트에 Windows 실습 PC의 기준값을 더한다. 이후 장에서 기록 번호와 시각을 대조할 때 이 값이 출발점이 된다. 양식은 examples/rev02/chapter01/casebook.txt에 있다.'),
  h('완료 점검표'),
@@ -218,7 +219,7 @@ b.section('1장 정리',
  'Windows 실습 PC는 Core VM 안의 컨테이너 xoc-windows01이 QEMU/KVM으로 실행하는 Windows 11 평가판이다. Core VM에 중첩 가상화가 필요하다.',
  '같은 PC를 컨테이너(xoc-windows01), 업무망 주소(10.20.70.10), 컴퓨터 이름(OFFICE-WIN01), 에이전트(office-win01)로 부른다. 조사할 때는 어느 계층의 이름인지 구분한다.',
  'Windows 이벤트는 컴퓨터·채널·이벤트 ID·기록 번호(EventRecordID)·시각으로 식별한다. 이벤트 ID만으로는 같은 기록인지 알 수 없다.',
- 'Manager는 받은 기록 전체를 archives.json에, 규칙과 일치한 기록만 alerts.json에 쓴다. Discover의 wazuh-alerts-*에는 경보만 있으므로 경보가 없다고 수집되지 않은 것은 아니다.'),
+ 'Manager는 받은 기록 전체를 archives.json에, 규칙과 일치한 기록만 alerts.json에 쓴다. Discover의 wazuh-alerts-*에는 경보만 있다. 경보가 없으면 archives.json에서 수집 여부를 확인한다.'),
  h('확인 문제'),ol(
  'Windows 이벤트의 Computer는 OFFICE-WIN01이고 Wazuh 경보의 agent.name은 office-win01이다. 다른 장비라고 판단해도 되는가? 무엇을 더 확인하는가?',
  'Security 4624 한 건이 Windows에는 있는데 Discover에서 찾을 수 없다. 수집 실패라고 결론 내리기 전에 확인할 곳은 어디인가?',

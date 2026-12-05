@@ -1,4 +1,5 @@
-mkdir -p ~/xoc-release && cd ~/xoc-release
+mkdir -p ~/xoc-release
+cd ~/xoc-release
 V=xocrange-core-20261205-6625b74
 U=https://github.com/mrgrit/hack_ir_book1/\
 releases/download/core-20261205-6625b74

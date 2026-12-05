@@ -23,8 +23,9 @@
 - `C01-18.txt` — Windows 실습 PC · 관리자 PowerShell — Wazuh 에이전트와 Sysmon 서비스의 상태를 확인한다.
 - `C01-19.txt` — Windows 실습 PC · 관리자 PowerShell — Security 채널을 읽는 설정을 확인한다.
 - `C01-20.txt` — Windows 실습 PC · 관리자 PowerShell — 설치 스크립트가 추가한 채널 세 개를 확인한다.
-- `C01-21.txt` — Windows 실습 PC · 관리자 PowerShell — 에이전트의 최근 동작 기록을 읽는다.
-- `C01-22.txt` — Core VM · ccc 터미널 — Manager가 받은 기록 중 기록 번호 6003을 찾는다.
-- `Q01-02.txt` — 독자 PC · Discover — Defender 설정 변경 경보를 찾는다.
+- `C01-21.txt` — Windows 실습 PC · 관리자 PowerShell — 에이전트의 Manager 연결 기록과 오류 줄을 찾는다.
+- `Q01-02.txt` — 독자 PC · Discover — Sysmon 기록 11928이 경보로 들어왔는지 찾는다.
+- `C01-22.txt` — siem 컨테이너 · 셸 — Manager가 받은 기록 중 기록 번호 11928을 찾는다.
+- `Q01-03.txt` — 독자 PC · Discover — Defender 설정 변경 경보를 찾는다.
 - `C01-23.txt` — Core VM · ccc 터미널 — 스냅샷을 만들기 위해 Core VM을 정상 종료한다.
 - `C01-24.txt` — Core VM · ccc 터미널 — 스냅샷을 만들고 Core VM을 다시 켠 뒤 Windows 실습 PC가 돌아왔는지 확인한다.

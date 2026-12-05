@@ -1,1 +1,3 @@
-Get-Content -LiteralPath "$agentDir\ossec.log" -Tail 12
+Select-String -LiteralPath "$agentDir\ossec.log" `
+  -Pattern 'Connected to the server|ERROR' |
+  Select-Object -Last 6 -ExpandProperty Line
