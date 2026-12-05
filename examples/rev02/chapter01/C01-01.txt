@@ -1,0 +1,3 @@
+sudo xoc --version
+sudo xoc module list
+systemctl is-active xocrange-core

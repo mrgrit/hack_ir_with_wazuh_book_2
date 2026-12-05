@@ -1,0 +1,2 @@
+$processEvent.ToXml()
+(Get-Process Sysmon64).Id

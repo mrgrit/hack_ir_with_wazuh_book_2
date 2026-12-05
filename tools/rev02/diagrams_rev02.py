@@ -1,0 +1,110 @@
+"""REV02 diagrams. Same drawing rules as book 1 REV05 (tools/diagrams_rev05.py there):
+technical relationships only, never a fake application screen."""
+from pathlib import Path
+from PIL import Image,ImageDraw,ImageFont
+import math,os
+ROOT=Path(__file__).resolve().parents[2]
+FONT=next((f for f in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc','C:/Windows/Fonts/NotoSansKR-VF.ttf','C:/Windows/Fonts/malgun.ttf'] if os.path.exists(f)),None)
+_truetype=ImageFont.truetype
+def _font(path,size,*a,**k):
+    ft=_truetype(path,size,*a,**k)
+    if str(path).endswith('-VF.ttf'):ft.set_variation_by_name('Regular')
+    return ft
+ImageFont.truetype=_font
+INK='#202638';PAPER='#fffdf8';COLORS=['#e9dfd3','#dce7e4','#e1e3ef','#f3eee6']
+class Figure:
+    def __init__(self,height):self.im=Image.new('RGB',(1500,height),PAPER);self.draw=ImageDraw.Draw(self.im)
+    def label(self,rect,text,size=43,align='center'):
+        font=ImageFont.truetype(FONT,size);b=self.draw.multiline_textbbox((0,0),text,font=font,spacing=14,align=align)
+        x0,y0,x1,y1=rect
+        assert b[2]-b[0]<=x1-x0-28,(text,'width')
+        assert b[3]-b[1]<=y1-y0-20,(text,'height')
+        x=(x0+x1-b[2]+b[0])/2 if align=='center' else x0+24
+        self.draw.multiline_text((x,(y0+y1-b[3]+b[1])/2-b[1]),text,font=font,spacing=14,align=align,fill=INK)
+    def box(self,rect,text,color=0,size=43):self.draw.rectangle(rect,fill=COLORS[color],outline=INK,width=4);self.label(rect,text,size)
+    def frame(self,rect,title,color=0,size=38,head=78):
+        """Rectangle with its name in a band at the top; inner boxes go below the band."""
+        x0,y0,x1,y1=rect;self.draw.rectangle(rect,fill=COLORS[color],outline=INK,width=4)
+        self.label((x0,y0,x1,y0+head),title,size,align='left')
+    def arrow(self,start,end,width=6):
+        x,y=end;a=math.atan2(y-start[1],x-start[0]);self.draw.line((*start,x,y),fill=INK,width=width)
+        self.draw.polygon([(x,y),(x-24*math.cos(a)+12*math.sin(a),y-24*math.sin(a)-12*math.cos(a)),(x-24*math.cos(a)-12*math.sin(a),y-24*math.sin(a)+12*math.cos(a))],fill=INK)
+    def save(self,chapter,name):
+        out=ROOT/f'assets/figures/rev02/chapter{chapter:02}';out.mkdir(parents=True,exist_ok=True);self.im.save(out/(name+'.png'))
+
+def chapter01():
+    # 1-1 learning order
+    f=Figure(560)
+    steps=[('1.1','Core 점검\n업데이트'),('1.2~1.5','중첩 가상화\nWindows 설치'),('1.6','Windows 화면\nPowerShell'),('1.7~1.10','이벤트 한 건\n원본과 경보')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,40)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'Core가 없으면 부록 A에서 설치한 뒤 1.1로 돌아온다.',40);f.save(1,'roadmap')
+
+    # 1-2 where the Windows PC runs (nested layers)
+    f=Figure(1000)
+    f.frame((30,30,1470,970),'독자의 PC · Windows · VMware Workstation Pro',3)
+    f.frame((80,120,1420,930),'Core VM · Ubuntu Server 26.04 · 192.168.0.37',0)
+    f.box((130,215,560,440),'Core 서비스 컨테이너\n방화벽 · IPS · WAF\nWazuh · 웹 터미널',1,34)
+    f.box((130,480,560,880),'Docker\n\n/dev/kvm\n(중첩 가상화)',1,36)
+    f.frame((620,215,1370,880),'컨테이너 xoc-windows01\n10.20.70.10 · 업무망',2,34,head=120)
+    f.frame((670,370,1320,840),'QEMU/KVM 가상머신',3,34)
+    f.box((715,460,1275,800),'Windows 11 Enterprise\n평가판\n\n컴퓨터 이름 OFFICE-WIN01\nWazuh 에이전트 office-win01',0,34)
+    f.arrow((565,680),(665,680))
+    f.save(1,'placement')
+
+    # 1-3 two flows on the lab networks
+    f=Figure(900)
+    f.label((20,20,1480,100),'화면: 웹 터미널이 방화벽을 거쳐 Windows의 8006번으로 간다',36)
+    row=[('웹 터미널\n10.20.30.21','외부망'),('방화벽\n10.20.30.1:8006','DNAT'),('IPS\n10.20.70.1','업무망 경로'),('xoc-windows01\n10.20.70.10:8006','noVNC')]
+    for i,(a,b) in enumerate(row):
+        x=20+i*372;f.box((x,120,x+320,330),a+'\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,225),(x+368,225))
+    f.label((20,440,1480,520),'로그: Windows의 Wazuh 에이전트가 IPS를 거쳐 Manager의 1514번으로 보낸다',36)
+    row=[('xoc-windows01\n10.20.70.10','업무망'),('IPS\n10.20.70.1','기본 경로'),('Wazuh Manager\n10.20.32.100:1514','DMZ')]
+    for i,(a,b) in enumerate(row):
+        x=20+i*500;f.box((x,540,x+440,750),a+'\n'+b,i%3,34)
+        if i<2:f.arrow((x+444,645),(x+496,645))
+    f.label((20,780,1480,880),'업무망 10.20.70.0/24 · DMZ 10.20.32.0/24 · 외부망 10.20.30.0/24',36)
+    f.save(1,'networks')
+
+    # 1-4 opening the Windows screen
+    f=Figure(760)
+    row=[('Core 로그인','/core/'),('Windows 화면 열기','데이터센터 4층'),('일회용 티켓','30초 · 1회')]
+    for i,(a,b) in enumerate(row):
+        x=20+i*500;f.box((x,40,x+440,250),a+'\n'+b,i%3,38)
+        if i<2:f.arrow((x+444,145),(x+496,145))
+    f.arrow((1240,255),(1240,330))
+    row=[('Windows 화면','noVNC'),('터미널 서비스','쿠키 확인 후 중계'),('/terminal/windows/open','쿠키 발급 · 8시간')]
+    for i,(a,b) in enumerate(row):
+        x=20+i*500;f.box((x,340,x+440,550),a+'\n'+b,2-i%3 if i else 1,34)
+        if i<2:f.arrow((x+496,445),(x+444,445))
+    f.label((20,590,1480,740),'Windows 화면에는 따로 로그인이 없다.\nCore 로그인과 티켓, 쿠키가 접근을 막는다.',36)
+    f.save(1,'screen-path')
+
+    # 1-5 from an event to an alert
+    f=Figure(1120)
+    f.box((40,40,700,230),'Windows 이벤트 로그\n채널 · 공급자 · 이벤트 ID',0,38)
+    f.box((800,40,1460,230),'Wazuh 에이전트\nlocalfile · eventchannel',0,38)
+    f.arrow((705,135),(795,135))
+    f.box((420,330,1080,520),'Wazuh Manager · 1514/TCP\n디코더 · 규칙',1,38)
+    f.arrow((1130,235),(900,325))
+    f.box((40,640,700,860),'archives.json\n받은 기록 전체\nsiem 컨테이너 안의 파일',2,36)
+    f.box((800,640,1460,860),'alerts.json\n규칙과 일치한 기록\n수준 1 이상',2,36)
+    f.arrow((600,525),(370,635));f.arrow((900,525),(1130,635))
+    f.box((800,940,1460,1090),'Core 수집기 → wazuh-alerts-4.x-*\nDiscover에서 검색',1,34)
+    f.arrow((1130,865),(1130,935))
+    f.label((40,940,700,1090),'Discover에는\n경보만 있다.',38)
+    f.save(1,'event-path')
+
+    # 1-6 where to look when a search returns nothing
+    f=Figure(1080)
+    rows=[('① Windows','이벤트가 채널에 있는가','Get-WinEvent'),('② 에이전트','그 채널을 읽는가','ossec.conf\nossec.log'),
+          ('③ Manager','받았는가','agent_control\narchives.json'),('④ 경보·검색','경보가 되었는가\n기간이 맞는가','Discover')]
+    for i,(a,b,c) in enumerate(rows):
+        y=30+i*260;f.box((40,y,380,y+200),a,i%3,40);f.box((420,y,960,y+200),b,3,34);f.box((1000,y,1460,y+200),c,3,32)
+        if i<3:f.arrow((210,y+204),(210,y+256))
+    f.save(1,'no-result')
+
+if __name__=='__main__':
+    chapter01();print('chapter 1 diagrams written')

@@ -1,0 +1,1991 @@
+{
+  "title": "Windows 실습 PC와 이벤트 로그",
+  "series": "해킹·침해대응 실무 with Wazuh · 2권",
+  "revision": "REV02",
+  "baseline": "6625b747ac1f00009c9f9998f103c8080a9906d8",
+  "pages": [
+    {
+      "title": "Windows 침해 탐지와\n통합 보안관제",
+      "kind": "cover",
+      "level": "chapter",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "해킹·침해대응 실무 with Wazuh · 2권"
+        },
+        {
+          "type": "p",
+          "text": "전두용 지음"
+        }
+      ]
+    },
+    {
+      "title": "머리말",
+      "kind": "body",
+      "level": "chapter",
+      "break": true,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "1권에서는 웹 요청과 Linux 시스템의 인증·명령·파일 기록으로 침투 흔적을 조사했다. 2권의 조사 대상은 Windows PC이다. 로그온, 프로세스 실행, 서비스와 예약 작업, PowerShell, 보호 기능의 기록을 같은 방법으로 읽는다. 뒤쪽 장에서는 취약점·보안 설정·네트워크 경보를 묶어 대응 순서를 정한다."
+        },
+        {
+          "type": "p",
+          "text": "방법은 1권과 같다. 공격을 직접 실행하고, 그 공격이 남긴 기록을 원본과 Wazuh 경보에서 찾는다. 경보는 기록이 탐지 규칙과 일치했다는 뜻이다. 공격이 성공했는지는 원본 이벤트, 프로세스, 계정과 파일의 변경을 대조해야 알 수 있다."
+        },
+        {
+          "type": "p",
+          "text": "Windows 이벤트는 숫자 하나로 구분되지 않는다. 같은 이벤트 ID라도 채널과 공급자가 다르면 뜻이 다르다. 그래서 이 책은 이벤트를 읽을 때마다 컴퓨터 이름, 채널, 이벤트 ID, 기록 번호(EventRecordID), 시각을 함께 적는다."
+        },
+        {
+          "type": "h",
+          "text": "누구를 위한 책인가"
+        },
+        {
+          "type": "p",
+          "text": "1권을 마쳤거나 Linux 터미널과 Wazuh 검색에 익숙한 독자를 기준으로 한다. Windows 관리 경험은 요구하지 않는다. PowerShell 명령은 처음 나올 때 목적과 구문을 설명한다. 2권을 마치면 독자는 다음을 할 수 있다."
+        },
+        {
+          "type": "list",
+          "items": [
+            "Windows의 보안 이벤트와 Sysmon 이벤트에서 계정·프로세스·시각을 읽고 원본과 경보를 대조한다.",
+            "로그온, 지속화, PowerShell 악용, 로그 삭제를 실습 환경에서 재현하고 그 흔적이 남는 위치를 설명한다.",
+            "여러 출처의 경보를 묶어 사건의 순서와 대응 우선순위를 정한다."
+          ],
+          "keep": false
+        },
+        {
+          "type": "p",
+          "text": "2026년 12월  전두용"
+        }
+      ]
+    },
+    {
+      "title": "일러두기",
+      "kind": "body",
+      "level": "chapter",
+      "break": true,
+      "blocks": [
+        {
+          "type": "h",
+          "text": "실습 환경"
+        },
+        {
+          "type": "table",
+          "head": [
+            "항목",
+            "기준"
+          ],
+          "rows": [
+            [
+              "PC",
+              "Windows PC + VMware Workstation Pro"
+            ],
+            [
+              "Core VM",
+              "Ubuntu Server 26.04 LTS · x86_64 · 메모리 16GB · CPU 8개 · 디스크 150GB"
+            ],
+            [
+              "xOC Range Core",
+              "기준 커밋 6625b74 (1.1에서 업데이트)"
+            ],
+            [
+              "Wazuh",
+              "Manager·Indexer·Dashboard 4.14.10"
+            ],
+            [
+              "Windows 실습 PC",
+              "Windows 11 Enterprise 평가판 · Core 안의 컨테이너(1.4에서 설치)"
+            ],
+            [
+              "센서",
+              "Wazuh 에이전트 4.14.10 · Sysmon(Microsoft Sysinternals)"
+            ]
+          ],
+          "widths": [
+            32,
+            95
+          ]
+        },
+        {
+          "type": "p",
+          "text": "1권의 Core를 그대로 쓴다. Core가 없으면 부록 A에서 설치한 뒤 1.1로 돌아온다. Windows 실습 PC는 Core VM 안에서 실행되므로 Core VM에 중첩 가상화를 켜야 한다(1.3)."
+        },
+        {
+          "type": "h",
+          "text": "상자"
+        },
+        {
+          "type": "table",
+          "head": [
+            "상자",
+            "쓰임"
+          ],
+          "rows": [
+            [
+              "먼저 예측",
+              "결과를 보기 전에 예상을 적는다. 예상과 결과의 차이가 다음에 확인할 대상이다."
+            ],
+            [
+              "보이지 않는 것",
+              "해당 실습에서 기록되지 않거나 수집되지 않는 부분."
+            ],
+            [
+              "현장 노트",
+              "실무 환경에서 같은 작업을 할 때 따르는 기준."
+            ]
+          ],
+          "widths": [
+            32,
+            95
+          ]
+        },
+        {
+          "type": "h",
+          "text": "명령 읽는 법"
+        },
+        {
+          "type": "p",
+          "text": "명령 블록에는 번호와 실행 위치가 붙어 있다. **목적**, 입력, **구문**, **확인** 순서로 읽는다. 여러 줄로 된 블록은 한 줄씩 입력하고 결과를 읽은 뒤 다음 줄로 넘어간다. Linux 셸에서 줄 끝의 역슬래시(\\), PowerShell에서 줄 끝의 백틱(`)은 다음 줄까지 하나의 명령이라는 뜻이다. 번호 앞 글자 C는 명령, Q는 Wazuh 검색 쿼리이다. 복사용 파일은 책 저장소의 examples/rev02/<장> 디렉터리에 블록 번호와 같은 이름으로 있다."
+        },
+        {
+          "type": "link",
+          "text": "책 원고와 복사용 예제",
+          "url": "https://github.com/mrgrit/hack_ir_with_wazuh_book_2"
+        },
+        {
+          "type": "table",
+          "head": [
+            "실행 위치 표기",
+            "뜻"
+          ],
+          "rows": [
+            [
+              "Core VM · ccc 터미널",
+              "Core를 설치한 Ubuntu VM의 터미널"
+            ],
+            [
+              "siem 컨테이너 · 셸",
+              "docker exec -it로 들어간 Wazuh Manager 컨테이너의 셸"
+            ],
+            [
+              "Windows 실습 PC · 관리자 PowerShell",
+              "Windows 화면에서 관리자 권한으로 연 Windows PowerShell"
+            ],
+            [
+              "독자 PC · 관리자 PowerShell",
+              "Core VM을 실행하는 독자의 Windows PC"
+            ],
+            [
+              "독자 PC · Discover",
+              "독자 PC 브라우저의 Wazuh Discover"
+            ]
+          ],
+          "widths": [
+            52,
+            75
+          ]
+        },
+        {
+          "type": "h",
+          "text": "예시값"
+        },
+        {
+          "type": "table",
+          "head": [
+            "항목",
+            "본문 예시"
+          ],
+          "rows": [
+            [
+              "Core VM 주소",
+              "192.168.0.37"
+            ],
+            [
+              "Core 관리 화면",
+              "https://192.168.0.37/core/"
+            ],
+            [
+              "Wazuh 화면",
+              "https://192.168.0.37/siem/"
+            ],
+            [
+              "Windows 컴퓨터 이름",
+              "OFFICE-WIN01"
+            ],
+            [
+              "Wazuh 에이전트 이름",
+              "office-win01"
+            ]
+          ],
+          "widths": [
+            40,
+            87
+          ]
+        },
+        {
+          "type": "p",
+          "text": "입력할 때는 자신의 값으로 바꾼다. 기록 번호·시각·프로세스 ID는 실행할 때마다 다르다. 책의 값은 2026년 12월 5일 실습 환경에서 측정했다. Core와 Wazuh의 원본 기록은 UTC로, Windows 화면과 Discover는 한국 표준시(UTC+9)로 표시된다."
+        }
+      ]
+    },
+    {
+      "title": "목차",
+      "kind": "body",
+      "level": "chapter",
+      "break": true,
+      "blocks": [
+        {
+          "type": "table",
+          "head": [
+            "장",
+            "제목"
+          ],
+          "rows": [
+            [
+              "1",
+              "Windows 실습 PC와 이벤트 로그"
+            ],
+            [
+              "2",
+              "로그온 실패와 원격 접속"
+            ],
+            [
+              "3",
+              "자격증명과 계정 권한의 변화"
+            ],
+            [
+              "4",
+              "서비스와 작업을 이용한 지속화"
+            ],
+            [
+              "5",
+              "PowerShell과 정상 프로그램 악용"
+            ],
+            [
+              "6",
+              "자격증명 접근과 외부 통신"
+            ],
+            [
+              "7",
+              "로그 삭제와 보호 기능의 대응"
+            ],
+            [
+              "8",
+              "취약점과 보안 설정의 우선순위"
+            ],
+            [
+              "9",
+              "호스트 이상과 파일 판정"
+            ],
+            [
+              "10",
+              "수집 장애와 자동 대응"
+            ],
+            [
+              "11",
+              "네트워크 경보와 일일 관제"
+            ],
+            [
+              "12",
+              "장기 로그의 피벗과 집계"
+            ],
+            [
+              "13",
+              "시간 흐름과 위험도 평가"
+            ],
+            [
+              "부록",
+              "A Core 설치 · B Windows 실습 PC 문제 해결 · C 필드·검색·점검표"
+            ]
+          ],
+          "widths": [
+            14,
+            113
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1장  Windows 실습 PC와 이벤트 로그",
+      "kind": "body",
+      "level": "chapter",
+      "break": true,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이 장에서는 Core에 Windows 실습 PC를 추가한다. 설치가 끝나면 Windows가 남긴 이벤트 한 건을 Windows 원본, Wazuh Manager, Discover에서 차례로 찾는다. 이 경로를 한 번 확인해 두면 이후 장에서 경보가 없을 때 어느 구간을 점검할지 정할 수 있다."
+        },
+        {
+          "type": "h",
+          "text": "학습 목표"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Core 안에서 Windows 실습 PC가 실행되는 구조와 네트워크 위치를 설명한다.",
+            "설치 스크립트로 Windows 실습 PC를 추가하고 Wazuh 에이전트의 연결을 확인한다.",
+            "Windows 이벤트 한 건의 채널·이벤트 ID·기록 번호를 읽고 같은 기록을 Wazuh에서 찾는다."
+          ],
+          "keep": false
+        },
+        {
+          "type": "image",
+          "path": "assets/figures/rev02/chapter01/roadmap.png",
+          "caption": "도식 1-1. 1장 학습 순서.",
+          "width_mm": 127
+        },
+        {
+          "type": "h",
+          "text": "준비와 완료 기준"
+        },
+        {
+          "type": "table",
+          "head": [
+            "항목",
+            "내용"
+          ],
+          "rows": [
+            [
+              "실행 위치",
+              "독자 PC의 VMware·브라우저·PowerShell, Core VM의 터미널, Windows 실습 PC의 PowerShell"
+            ],
+            [
+              "선행 조건",
+              "1권의 Core가 동작하고 업무용 PC(office-pc)가 설치되어 있다. Core VM의 /var/lib 아래에 60GB 이상 여유가 있다."
+            ],
+            [
+              "소요 시간",
+              "Windows 설치에 약 30분(인터넷 속도에 따라 다르다)"
+            ],
+            [
+              "완료 기준",
+              "1.10의 완료 점검표를 모두 채운다."
+            ],
+            [
+              "결과가 다를 때",
+              "부록 B의 증상별 확인 순서를 따른다."
+            ]
+          ],
+          "widths": [
+            29,
+            98
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1.1  시작 전 점검",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Windows 실습 PC는 Core의 업무망에 붙고, 로그는 Core의 Wazuh Manager로 보낸다. 그래서 Core가 먼저 정상이어야 한다. 1권을 마친 Core라면 아래 점검과 업데이트만 하면 된다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "현재 상태",
+            "진행"
+          ],
+          "rows": [
+            [
+              "1권의 Core가 있다",
+              "이 절의 점검과 업데이트를 한다."
+            ],
+            [
+              "Core가 없다",
+              "부록 A에서 Core를 설치한 뒤 이 절로 돌아온다."
+            ],
+            [
+              "Windows 실습 PC가 이미 있다",
+              "1.5의 확인부터 한다."
+            ]
+          ],
+          "widths": [
+            45,
+            82
+          ]
+        },
+        {
+          "type": "command",
+          "id": "C01-01",
+          "where": "Core VM · ccc 터미널",
+          "text": "sudo xoc --version\nsudo xoc module list\nsystemctl is-active xocrange-core",
+          "purpose": "Core의 버전, 설치된 모듈, 관리 서비스의 상태를 확인한다.",
+          "syntax": "module list는 설치에 선택된 모듈과 현재 설치본(release)의 위치를 JSON으로 출력한다. systemctl is-active는 서비스가 실행 중이면 active를 출력한다.",
+          "result": "xoc 0.1.0, selected에 office-pc·siem·web-terminal이 있고 마지막 줄이 active이다. office-pc가 없으면 sudo xoc module add office-pc로 추가한다."
+        },
+        {
+          "type": "p",
+          "text": "다음으로 Wazuh Manager에 연결된 에이전트를 확인한다. Manager는 siem 컨테이너 안에서 실행된다. 1권과 같이 컨테이너 셸로 들어가 명령을 실행하고 exit로 나온다."
+        },
+        {
+          "type": "command",
+          "id": "C01-02",
+          "where": "Core VM · ccc 터미널",
+          "text": "sudo docker exec -it \\\n  xoc-core-security-path-siem-1 /bin/bash",
+          "purpose": "Wazuh Manager 컨테이너의 셸로 들어간다.",
+          "syntax": "docker exec는 실행 중인 컨테이너 안에서 명령을 실행한다. -i는 입력을 연결하고 -t는 터미널을 할당한다.",
+          "result": "프롬프트가 컨테이너 셸로 바뀐다."
+        },
+        {
+          "type": "command",
+          "id": "C01-03",
+          "where": "siem 컨테이너 · 셸",
+          "text": "/var/ossec/bin/agent_control -l\nexit",
+          "purpose": "Manager에 등록된 에이전트와 연결 상태를 확인한다.",
+          "syntax": "agent_control -l은 등록된 에이전트의 ID·이름·주소·상태를 출력한다.",
+          "result": "ID 000(Manager 자신)과 ID 001 office-pc01이 Active이다. Windows를 설치하기 전이므로 office-win01은 아직 없다."
+        },
+        {
+          "type": "h",
+          "text": "Core 업데이트"
+        },
+        {
+          "type": "p",
+          "text": "Windows 실습 PC 설치 명령 xoc windows와 Windows의 시계 설정은 xocrange-core-20261205-6625b74 판에 들어 있다. 1권을 마친 Core에는 이 명령이 없으므로 Core를 업데이트한다. 업데이트 파일은 릴리스 파일로 받는다. 릴리스 파일은 Core 소스의 한 커밋을 묶은 압축 파일(.tar.gz)과 그 SHA-256 값을 적은 파일(.sha256)이다. 같은 커밋에서는 항상 같은 파일이 만들어지므로 SHA-256 값으로 받은 파일이 책과 같은지 확인할 수 있다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "항목",
+            "값"
+          ],
+          "rows": [
+            [
+              "릴리스 저장소",
+              "github.com/mrgrit/xocrange-release"
+            ],
+            [
+              "파일 이름",
+              "xocrange-core-20261205-6625b74.tar.gz"
+            ],
+            [
+              "SHA-256",
+              "f7fe7ea6b577859b1cbf43ce7f8b91bc2dd308289a053e21f12174f608966773"
+            ]
+          ],
+          "widths": [
+            30,
+            97
+          ]
+        },
+        {
+          "type": "command",
+          "id": "C01-04",
+          "where": "Core VM · ccc 터미널",
+          "text": "mkdir -p ~/xoc-release && cd ~/xoc-release\nV=xocrange-core-20261205-6625b74\nU=https://github.com/mrgrit/xocrange-release/\\\nreleases/download/core-20261205-6625b74\ncurl -fLO $U/$V.tar.gz\ncurl -fLO $U/$V.tar.gz.sha256",
+          "purpose": "릴리스 파일과 SHA-256 파일을 받는다.",
+          "syntax": "V와 U는 파일 이름과 주소를 담는 셸 변수이다. curl의 -f는 서버 오류를 실패로 처리하고, -L은 GitHub의 이동 응답을 따라가며, -O는 주소의 파일 이름으로 저장한다.",
+          "result": "~/xoc-release에 두 파일이 생긴다. ls -l로 .tar.gz의 크기가 0이 아닌지 본다."
+        },
+        {
+          "type": "command",
+          "id": "C01-05",
+          "where": "Core VM · ccc 터미널",
+          "text": "sha256sum -c $V.tar.gz.sha256\ntar -xzf $V.tar.gz\nsudo xoc update --source \"$PWD/$V\"",
+          "purpose": "받은 파일을 검증하고 풀어서 Core를 업데이트한다.",
+          "syntax": "sha256sum -c는 파일의 해시를 .sha256 파일의 값과 비교한다. tar -xzf는 gzip 압축 파일을 푼다. xoc update --source는 지정한 디렉터리의 소스로 설치본을 새로 만들고, 실패하면 이전 설치본으로 되돌린다.",
+          "result": "첫 줄은 xocrange-core-20261205-6625b74.tar.gz: OK이다. OK가 아니면 풀지 말고 다시 받는다. 업데이트가 끝나면 status가 installed인 JSON이 나온다. 업데이트 중에는 Core의 서비스가 다시 시작되므로 Core 화면과 Wazuh가 몇 분 동안 응답하지 않는다."
+        },
+        {
+          "type": "box",
+          "kind": "field",
+          "text": [
+            "업데이트는 설치 전 상태를 /var/lib/xocrange/backups/에 저장한 뒤 진행한다. 그래도 큰 작업 전에는 VMware 스냅샷을 먼저 만든다. 업데이트가 끝나면 C01-01과 C01-03을 다시 실행해 같은 결과가 나오는지 확인한다."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1.2  Windows 실습 PC는 어디에 놓이는가",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Windows 실습 PC는 별도의 VMware VM이 아니다. Core VM 안의 Docker 컨테이너 xoc-windows01이 QEMU와 KVM으로 Windows 가상머신을 실행한다. KVM(Kernel-based Virtual Machine)은 Linux 커널의 하드웨어 가상화 기능이다. QEMU는 그 위에서 가상 하드웨어를 만들어 운영체제를 실행한다."
+        },
+        {
+          "type": "image",
+          "path": "assets/figures/rev02/chapter01/placement.png",
+          "caption": "도식 1-2. Windows 실습 PC가 실행되는 위치.",
+          "width_mm": 127
+        },
+        {
+          "type": "p",
+          "text": "Core VM 자체가 VMware 위의 가상머신이므로 그 안에서 다시 가상머신을 실행하려면 중첩 가상화(nested virtualization)가 필요하다. 이 설정은 1.3에서 켠다."
+        },
+        {
+          "type": "h",
+          "text": "이름과 주소"
+        },
+        {
+          "type": "p",
+          "text": "같은 Windows 실습 PC를 계층마다 다른 이름으로 부른다. 조사할 때는 어느 계층의 이름인지 구분한다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "계층",
+            "이름·주소",
+            "어디에서 보이는가"
+          ],
+          "rows": [
+            [
+              "Docker 컨테이너",
+              "xoc-windows01",
+              "Core VM의 docker ps"
+            ],
+            [
+              "업무망 주소",
+              "10.20.70.10",
+              "방화벽·IPS 로그, 다른 업무망 장비"
+            ],
+            [
+              "Windows 컴퓨터 이름",
+              "OFFICE-WIN01",
+              "Windows 이벤트의 Computer 필드"
+            ],
+            [
+              "Windows 안의 주소",
+              "172.30.70.2",
+              "Windows의 ipconfig"
+            ],
+            [
+              "Wazuh 에이전트",
+              "office-win01 (ID 002)",
+              "Wazuh 경보의 agent.name"
+            ],
+            [
+              "Windows 계정",
+              "Docker (관리자)",
+              "이벤트의 계정 필드"
+            ]
+          ],
+          "widths": [
+            34,
+            40,
+            53
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Windows는 컨테이너가 만든 내부 주소 172.30.70.2를 쓰고, 컨테이너가 이 주소를 업무망 주소 10.20.70.10으로 변환(NAT)한다. 그래서 Windows 안에서 본 주소와 Core의 보안 장비가 본 주소가 다르다."
+        },
+        {
+          "type": "h",
+          "text": "업무망에서의 위치"
+        },
+        {
+          "type": "p",
+          "text": "업무망(10.20.70.0/24)은 1권 8장의 업무용 PC office-pc01(10.20.70.21)이 있는 망이다. 업무망의 기본 경로는 IPS(10.20.70.1)이다. Windows의 Wazuh 에이전트는 IPS를 거쳐 DMZ의 Wazuh Manager(10.20.32.100) 1514번 포트로 로그를 보낸다. Windows 화면은 웹 터미널이 방화벽을 거쳐 Windows의 8006번 포트로 중계한다."
+        },
+        {
+          "type": "image",
+          "path": "assets/figures/rev02/chapter01/networks.png",
+          "caption": "도식 1-3. Windows 실습 PC의 두 가지 통신.",
+          "width_mm": 127
+        },
+        {
+          "type": "p",
+          "text": "업무망에서는 인터넷으로 나갈 수 없다. 그래서 Windows 설치 파일을 받는 동안만 컨테이너를 Docker 기본 브리지에 두고, 설치가 끝나면 업무망으로 옮긴다(1.4의 6~8단계)."
+        },
+        {
+          "type": "box",
+          "kind": "blind",
+          "text": [
+            "Windows 업데이트와 Microsoft Defender의 정의 업데이트는 동작하지 않는다. 업무망에 인터넷이 없기 때문이다. Defender의 탐지 결과는 설치 시점의 정의 파일 기준이다."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1.3  중첩 가상화 켜기",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Core VM에서 KVM을 쓰려면 VMware가 Core VM에 가상화 기능(Intel VT-x 또는 AMD-V)을 넘겨주어야 한다. 독자 PC의 Windows에서 Hyper-V 기반 기능이 켜져 있으면 VMware가 이 기능을 넘겨주지 못한다. 그래서 독자 PC와 VMware를 먼저 설정한 뒤 Core VM에서 확인한다."
+        },
+        {
+          "type": "h",
+          "text": "독자 PC"
+        },
+        {
+          "type": "table",
+          "head": [
+            "설정",
+            "위치",
+            "값"
+          ],
+          "rows": [
+            [
+              "메모리 무결성",
+              "Windows 보안 → 장치 보안 → 코어 격리 세부 정보",
+              "끔"
+            ],
+            [
+              "하이퍼바이저 실행",
+              "관리자 PowerShell의 bcdedit",
+              "off"
+            ],
+            [
+              "VMware 프로세서",
+              "VM Settings → Processors",
+              "Virtualize Intel VT-x/EPT or AMD-V/RVI 선택"
+            ]
+          ],
+          "widths": [
+            30,
+            60,
+            37
+          ]
+        },
+        {
+          "type": "p",
+          "text": "메모리 무결성을 끄고 아래 명령을 실행한 뒤 독자 PC를 다시 시작한다. 그다음 Core VM을 끈 상태에서 VMware의 프로세서 설정을 바꾼다."
+        },
+        {
+          "type": "command",
+          "id": "C01-06",
+          "where": "독자 PC · 관리자 PowerShell",
+          "text": "bcdedit /set hypervisorlaunchtype off",
+          "purpose": "독자 PC의 Windows가 부팅할 때 Hyper-V 하이퍼바이저를 실행하지 않게 한다.",
+          "syntax": "bcdedit는 Windows 부팅 구성 데이터를 바꾸는 명령이다. hypervisorlaunchtype을 off로 하면 다음 부팅부터 하이퍼바이저가 실행되지 않는다.",
+          "result": "작업을 완료했습니다(The operation completed successfully)가 출력된다. 바뀐 값은 다시 시작한 뒤 적용된다."
+        },
+        {
+          "type": "box",
+          "kind": "field",
+          "text": [
+            "하이퍼바이저를 끄면 WSL 2, Windows Sandbox, Docker Desktop처럼 Hyper-V를 쓰는 기능이 동작하지 않는다. 되돌리려면 bcdedit /set hypervisorlaunchtype auto를 실행하고 다시 시작한다."
+          ]
+        },
+        {
+          "type": "p",
+          "text": "설정이 맞지 않으면 VMware가 Core VM을 켤 때 경고를 띄운다. 아래 두 문구가 나오면 독자 PC 설정부터 다시 확인한다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "VMware 메시지",
+            "원인"
+          ],
+          "rows": [
+            [
+              "Virtualized Intel VT-x/EPT is not supported on this platform.",
+              "독자 PC에서 하이퍼바이저나 메모리 무결성이 켜져 있다."
+            ],
+            [
+              "Module 'HV' power on failed.",
+              "같은 원인으로 VM 전원을 켜지 못했다."
+            ]
+          ],
+          "widths": [
+            70,
+            57
+          ]
+        },
+        {
+          "type": "h",
+          "text": "Core VM에서 확인"
+        },
+        {
+          "type": "command",
+          "id": "C01-07",
+          "where": "Core VM · ccc 터미널",
+          "text": "ls -l /dev/kvm\nlscpu | grep Virtualization\nlsmod | grep kvm",
+          "purpose": "Core VM에서 KVM을 쓸 수 있는지 확인한다.",
+          "syntax": "/dev/kvm은 KVM 장치 파일이다. lscpu는 CPU 정보를, lsmod는 적재된 커널 모듈을 출력한다.",
+          "result": "/dev/kvm이 문자 장치(crw-rw----, 그룹 kvm)로 있고 Virtualization이 VT-x이다. lsmod에 kvm_intel과 kvm이 있다. AMD CPU에서는 AMD-V와 kvm_amd가 나온다."
+        },
+        {
+          "type": "box",
+          "kind": "predict",
+          "text": [
+            "/dev/kvm이 없으면 1.4의 설치 스크립트는 어느 단계에서 멈출까? 1.4의 단계 표를 보기 전에 예상을 적는다."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1.4  Windows 설치하기",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "설치는 명령 하나로 진행한다. sudo xoc windows install은 Core 설치본에 들어 있는 스크립트를 실행한다. 스크립트는 아래 아홉 단계를 차례로 진행하고, 이미 끝난 단계는 건너뛴다. 중간에 멈추면 원인을 고친 뒤 같은 명령을 다시 실행한다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "단계",
+            "하는 일"
+          ],
+          "rows": [
+            [
+              "1 Preflight",
+              "/dev/kvm, 업무망, Manager 실행, 디스크(60GB)와 메모리 여유를 확인한다."
+            ],
+            [
+              "2 Image",
+              "버전을 고정한 dockurr/windows 이미지를 받는다."
+            ],
+            [
+              "3 Agent key",
+              "Core가 office-win01의 에이전트 키를 발급한다. 원격 등록은 꺼져 있다."
+            ],
+            [
+              "4 MSI · Sysmon",
+              "Wazuh 에이전트 설치 파일(SHA-512 확인)과 Sysmon을 받는다."
+            ],
+            [
+              "5 OEM files",
+              "Windows 설치 마지막에 한 번 실행할 setup.ps1을 만든다."
+            ],
+            [
+              "6 Container",
+              "컨테이너를 Docker 기본 브리지에서 시작한다."
+            ],
+            [
+              "7 Waiting",
+              "Windows 평가판을 Microsoft에서 받아 무인 설치한다(20~40분)."
+            ],
+            [
+              "8 Office network",
+              "업무망 10.20.70.10으로 옮기고 기본 경로를 IPS로 정한다."
+            ],
+            [
+              "9 Agent",
+              "에이전트가 Manager에 연결되어 Active가 될 때까지 기다린다."
+            ]
+          ],
+          "widths": [
+            30,
+            97
+          ]
+        },
+        {
+          "type": "p",
+          "text": "5단계의 setup.ps1은 Windows 안에서 에이전트 설치, Sysmon 설치(Microsoft 서명 확인), PowerShell 스크립트 블록 로깅 설정, 수집 채널 추가, 시계와 시간대 설정, 컴퓨터 이름 변경을 한다. 각 항목은 이 장과 이후 장에서 확인한다."
+        },
+        {
+          "type": "box",
+          "kind": "field",
+          "text": [
+            "Windows 설치 파일과 Sysmon은 설치할 때마다 Microsoft 서버에서 받는다. 설치 명령을 실행하는 사람이 Microsoft 평가판 사용 조건과 Sysinternals 사용 조건에 동의하는 것이다. 평가판은 90일 동안 쓸 수 있고, 지나면 다시 설치한다. 다시 설치하면 Windows 안의 기록은 사라진다."
+          ]
+        },
+        {
+          "type": "command",
+          "id": "C01-08",
+          "where": "Core VM · ccc 터미널",
+          "text": "sudo xoc windows install",
+          "purpose": "Windows 실습 PC를 설치하고 업무망에 연결한다.",
+          "syntax": "xoc windows는 install·status·remove를 받는다. install은 위 아홉 단계를 실행하고 각 단계 앞에 UTC 시각과 단계 번호를 출력한다.",
+          "result": "마지막 줄이 Windows practice PC is ready.이다. 7단계에서 20~40분을 기다린다. 이 동안 터미널을 닫지 않는다."
+        },
+        {
+          "type": "p",
+          "text": "설치 출력의 주요 부분이다. 시각은 UTC이다."
+        },
+        {
+          "type": "code",
+          "text": "[13:09:43] 1/9 Preflight\nkvm ok, office 10.20.70.0/24, Manager up, memory …\nManager Wazuh 4.14.10\n\n[13:09:43] 3/9 Agent key for office-win01 (…)\n   ID: 002, Name: office-win01, IP: any, Active\n…\n[13:09:45] 6/9 Container xoc-windows01 (…)\nstarted\n\n[13:09:45] 7/9 Waiting for download and unattended setup …\n  ❯ Downloading Windows 11 Enterprise (Evaluation)...\n  [2026-12-05 13:36:50Z] msiexec exit 0\n  [2026-12-05 13:36:53Z] Sysmon64.exe signature Valid …\n  [2026-12-05 13:36:56Z] sysmon install exit 0\n  [2026-12-05 13:36:57Z] script block logging on\n  [2026-12-05 13:36:57Z] clock: RTC as UTC, time zone\n                         Korea Standard Time\n  [2026-12-05 13:36:57Z] localfile: Application, …\n  [2026-12-05 13:36:59Z] WazuhSvc Running, Sysmon64 Running\n\n[13:37:18] 8/9 Office network 10.20.70.10 via 10.20.70.1\ndefault via 10.20.70.1 dev eth0\n\n[13:38:18] 9/9 Agent office-win01 -> Manager 10.20.32.100:1514\n   ID: 002, Name: office-win01, IP: any, Active\n\nWindows practice PC is ready."
+        },
+        {
+          "type": "p",
+          "text": "7단계 끝의 대괄호 줄은 Windows 안에서 setup.ps1이 남긴 기록이다. Sysmon64.exe의 서명이 Valid이고, 에이전트가 읽을 채널(localfile)이 일곱 개 등록된 것을 확인한다. 측정한 환경에서는 6단계 시작(13:09:45)부터 준비 완료까지 약 29분이 걸렸다."
+        },
+        {
+          "type": "p",
+          "text": "설치가 진행되는 동안 다른 터미널에서 진행 상태를 볼 수 있다."
+        },
+        {
+          "type": "command",
+          "id": "C01-09",
+          "where": "Core VM · ccc 터미널",
+          "text": "sudo xoc windows status",
+          "purpose": "Windows 컨테이너, 네트워크, 설치 상태, 에이전트를 한 번에 확인한다.",
+          "syntax": "status는 컨테이너 상태, 연결된 Docker 네트워크, 기본 경로, 설치 완료 여부(setup), 에이전트 줄을 출력한다.",
+          "result": "설치 중에는 setup: in progress, 끝나면 setup: done이다. 설치가 끝난 뒤의 기준값은 1.5에서 본다."
+        }
+      ]
+    },
+    {
+      "title": "1.5  설치 결과 확인",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "설치가 끝나면 세 곳에서 결과를 확인한다. Core에서는 컨테이너와 네트워크를, Manager에서는 에이전트 연결을, Discover에서는 Windows가 보낸 첫 경보를 본다."
+        },
+        {
+          "type": "command",
+          "id": "C01-10",
+          "where": "Core VM · ccc 터미널",
+          "text": "sudo xoc windows status",
+          "purpose": "설치가 끝난 Windows 실습 PC의 상태를 기록한다.",
+          "syntax": "1.4에서 설치 중에 실행한 상태 확인 명령과 같다.",
+          "result": "아래와 같이 업무망(office)에 연결되어 있고 기본 경로가 10.20.70.1이다. 에이전트 줄이 Active이다."
+        },
+        {
+          "type": "code",
+          "text": "xoc-windows01  Up About an hour\nnetworks: xoc-core-security-path_office\ndefault via 10.20.70.1 dev eth0\nsetup: done\n   ID: 002, Name: office-win01, IP: any, Active\n{\n  \"windows\": \"status\",\n  \"status\": \"ok\"\n}"
+        },
+        {
+          "type": "table",
+          "head": [
+            "출력 줄",
+            "읽는 기준"
+          ],
+          "rows": [
+            [
+              "xoc-windows01  Up …",
+              "컨테이너가 실행 중이다."
+            ],
+            [
+              "networks",
+              "xoc-core-security-path_office 하나만 있다. bridge가 남아 있으면 8단계가 끝나지 않았다."
+            ],
+            [
+              "default via 10.20.70.1",
+              "기본 경로가 IPS이다."
+            ],
+            [
+              "setup: done",
+              "Windows 안의 setup.ps1이 끝났다."
+            ],
+            [
+              "ID: 002, … Active",
+              "에이전트가 Manager에 연결되어 있다."
+            ]
+          ],
+          "widths": [
+            44,
+            83
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Manager에서도 에이전트 목록을 다시 본다. C01-02로 siem 컨테이너에 들어가 C01-03을 실행한다."
+        },
+        {
+          "type": "code",
+          "text": "   ID: 000, Name: xoc-manager (server), IP: 127.0.0.1, Active/Local\n   ID: 001, Name: office-pc01, IP: any, Active\n   ID: 002, Name: office-win01, IP: any, Active"
+        },
+        {
+          "type": "p",
+          "text": "IP가 any인 것은 에이전트를 등록할 때 주소를 고정하지 않았다는 뜻이다. 연결 주소가 아니다. Active는 Manager가 이 에이전트의 연결 신호를 받고 있다는 뜻이며, 모든 채널의 로그가 도착한다는 보장은 아니다. 채널별 도착은 1.9에서 확인한다."
+        },
+        {
+          "type": "h",
+          "text": "Discover에서 첫 경보 찾기"
+        },
+        {
+          "type": "p",
+          "text": "Core 화면 왼쪽 메뉴의 SIEM으로 Wazuh에 들어가 Discover를 연다. 데이터 보기(index pattern)는 wazuh-alerts-*, 기간은 Last 24 hours로 둔다."
+        },
+        {
+          "type": "command",
+          "id": "Q01-01",
+          "where": "독자 PC · Discover",
+          "text": "agent.name: \"office-win01\"",
+          "purpose": "Windows 실습 PC에서 온 경보만 고른다.",
+          "syntax": "DQL에서 콜론(:)은 필드와 값을 잇고, 큰따옴표는 값을 문자열 그대로 비교하게 한다.",
+          "result": "Windows 실습 PC의 경보만 나온다. 설치 직후에는 Windows가 처음 시작될 때 하는 작업이 규칙과 일치해 경보가 여러 건 생긴다. rule.id, rule.level, rule.description을 열로 추가해 읽는다."
+        },
+        {
+          "type": "image",
+          "path": "assets/screens/rev02/chapter01/discover-office-win01.png",
+          "caption": "화면 1-1. agent.name: \"office-win01\" 검색 결과. 설치 뒤 시간이 지나면 60642(Software protection service scheduled successfully) 같은 주기 작업 경보가 계속 쌓인다.",
+          "width_mm": 127,
+          "role": "screenshot"
+        },
+        {
+          "type": "p",
+          "text": "측정한 환경에서 설치 직후 아무 작업도 하지 않은 35분 동안(13:38~14:13 UTC) 경보는 98건, 수준 3~12였다. 많이 나온 규칙은 다음과 같다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "rule.id",
+            "수준",
+            "rule.description(요약)",
+            "건수"
+          ],
+          "rows": [
+            [
+              "92307",
+              "3",
+              "레지스트리에 새 서비스 등록 흔적",
+              "25"
+            ],
+            [
+              "92205",
+              "9",
+              "PowerShell이 Windows 폴더에 실행 파일 생성",
+              "13"
+            ],
+            [
+              "92021",
+              "3",
+              "PowerShell로 파일·디렉터리 삭제",
+              "9"
+            ],
+            [
+              "92066",
+              "4",
+              "SecEdit.exe를 PowerShell이 실행",
+              "9"
+            ],
+            [
+              "91816",
+              "4",
+              "PowerShell 스크립트가 환경 변수 조회",
+              "9"
+            ],
+            [
+              "62154",
+              "5",
+              "Defender 설정 변경",
+              "6"
+            ]
+          ],
+          "widths": [
+            18,
+            12,
+            77,
+            20
+          ]
+        },
+        {
+          "type": "box",
+          "kind": "blind",
+          "text": [
+            "Windows가 남기는 이벤트 대부분은 경보가 되지 않는다. Wazuh 기본 규칙과 일치하지 않거나 수준이 0인 이벤트는 Manager가 받아도 경보 색인에 들어가지 않는다. 그래서 경보 수로 수집 여부를 판단하지 않는다. 받은 기록 전체는 1.9의 archives에서 확인한다."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1.6  Windows에 접속하기",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Windows 화면은 Core 화면에서 연다. 별도의 원격 접속 프로그램은 쓰지 않는다. Core 웹 터미널이 Windows 컨테이너의 화면 서비스(noVNC)를 브라우저로 중계한다."
+        },
+        {
+          "type": "list",
+          "style": "number",
+          "items": [
+            "브라우저에서 Core 관리 화면(https://192.168.0.37/core/)에 로그인한다.",
+            "데이터센터 화면에서 4층을 누른다. 4층은 운영 사무실이고, 업무 PC 자리가 열려 있다.",
+            "업무 PC 자리의 Windows 실습 PC 카드에서 Windows 화면 열기 ↗를 누른다.",
+            "새 탭에 Windows 바탕 화면이 나타난다."
+          ],
+          "keep": false
+        },
+        {
+          "type": "image",
+          "path": "assets/screens/rev02/chapter01/core-4f-office-desks.png",
+          "caption": "화면 1-2. 4층 운영 사무실의 업무 PC 자리.",
+          "width_mm": 127,
+          "role": "screenshot"
+        },
+        {
+          "type": "table",
+          "head": [
+            "카드 항목",
+            "표시 값"
+          ],
+          "rows": [
+            [
+              "제목",
+              "Windows 실습 PC"
+            ],
+            [
+              "운영체제 · 주소",
+              "Windows 11 Enterprise 평가판 · 10.20.70.10"
+            ],
+            [
+              "호스트 · 상태",
+              "office-win01 · 켜짐"
+            ]
+          ],
+          "widths": [
+            34,
+            93
+          ]
+        },
+        {
+          "type": "p",
+          "text": "실습 환경 화면의 Windows 실습 PC 카드에도 같은 버튼이 있다. 카드에 설치되지 않음이 표시되면 Windows 컨테이너가 꺼져 있거나 설치되지 않은 것이다. Core에서 sudo xoc windows status로 확인한다."
+        },
+        {
+          "type": "image",
+          "path": "assets/figures/rev02/chapter01/screen-path.png",
+          "caption": "도식 1-4. Windows 화면이 열리는 과정.",
+          "width_mm": 127
+        },
+        {
+          "type": "p",
+          "text": "버튼을 누르면 Core가 30초 동안 한 번만 쓸 수 있는 티켓을 발급한다. 터미널 서비스는 티켓을 확인한 뒤 브라우저에 8시간짜리 쿠키를 준다. 이후 Windows 화면의 요청은 이 쿠키가 있어야 전달된다."
+        },
+        {
+          "type": "box",
+          "kind": "field",
+          "text": [
+            "Windows 화면 탭을 새로 고쳤는데 화면을 열 수 없습니다가 나오면 Core 화면에서 버튼을 다시 누른다. 쿠키는 8시간이 지나거나 Core 업데이트로 터미널 서비스가 다시 시작되면 무효가 된다. 측정한 환경에서는 Core 업데이트 직후 같은 탭을 새로 고치자 403 응답과 이 문구가 나왔다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "관리자 PowerShell 열기"
+        },
+        {
+          "type": "p",
+          "text": "이 책의 Windows 명령은 관리자 권한의 Windows PowerShell에서 실행한다. 시작 메뉴를 열고 powershell을 입력한 뒤 Ctrl+Shift+Enter를 누른다. 이 조합은 검색 결과를 관리자 권한으로 실행한다. 창 제목이 Administrator: Windows PowerShell이면 관리자 권한이다. 측정한 환경에서는 사용자 계정 컨트롤(UAC) 확인 창 없이 열렸다. 확인 창이 나오면 예를 누른다."
+        },
+        {
+          "type": "command",
+          "id": "C01-11",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "hostname.exe\nwhoami.exe\nGet-Date -Format o\nGet-TimeZone | Select-Object Id,BaseUtcOffset",
+          "purpose": "컴퓨터 이름, 현재 계정, 시각, 시간대를 확인한다.",
+          "syntax": "hostname.exe는 컴퓨터 이름을, whoami.exe는 현재 명령을 실행하는 계정을 출력한다. Get-Date -Format o는 시각을 UTC와의 차이까지 붙여 출력한다. Get-TimeZone은 시간대 설정을 읽고, Select-Object는 출력할 속성을 고른다.",
+          "result": "OFFICE-WIN01, office-win01\\docker, +09:00으로 끝나는 시각, Korea Standard Time과 09:00:00이 나온다(화면 1-3)."
+        },
+        {
+          "type": "image",
+          "path": "assets/screens/rev02/chapter01/powershell-identity.png",
+          "caption": "화면 1-3. 관리자 PowerShell에서 확인한 컴퓨터 이름·계정·시간대.",
+          "width_mm": 127,
+          "role": "screenshot"
+        },
+        {
+          "type": "p",
+          "text": "whoami.exe의 출력에서 역슬래시(\\) 앞은 컴퓨터 이름, 뒤는 계정 이름이다. Windows의 계정 이름은 대소문자를 구분하지 않는다. 이벤트에는 같은 계정이 Docker로 기록된다. 이 계정은 Windows 이미지의 기본 관리자 계정이다. 업무망 안에서만 쓰는 실습용 계정이므로 이 책에서는 그대로 쓴다."
+        },
+        {
+          "type": "p",
+          "text": "Windows 화면의 시각은 한국 표준시이다. 이벤트 원본의 시각(SystemTime)과 Wazuh의 시각은 UTC로 기록된다. 화면의 23:28은 UTC 14:28이다. 조사 기록에는 시간대를 함께 적는다."
+        },
+        {
+          "type": "box",
+          "kind": "predict",
+          "text": [
+            "방금 실행한 whoami.exe는 Windows의 어느 이벤트 채널에 기록될까? 그 기록은 Wazuh 경보가 될까? 1.7과 1.9를 읽기 전에 예상을 적는다."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "1.7  이벤트 채널과 이벤트 한 건",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Windows 이벤트 로그는 운영체제와 프로그램이 남기는 활동 기록이다. 기록 한 건은 아래 값으로 식별한다. 이벤트 ID만으로는 부족하다. 같은 ID를 다른 공급자가 다른 뜻으로 쓸 수 있기 때문이다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "값",
+            "뜻",
+            "예"
+          ],
+          "rows": [
+            [
+              "채널(Channel)",
+              "기록을 저장하는 로그",
+              "Security"
+            ],
+            [
+              "공급자(Provider)",
+              "기록을 만든 구성 요소",
+              "Microsoft-Windows-Security-Auditing"
+            ],
+            [
+              "이벤트 ID(EventID)",
+              "공급자가 정한 사건의 종류",
+              "4624"
+            ],
+            [
+              "기록 번호(EventRecordID)",
+              "채널 안의 일련번호",
+              "726"
+            ],
+            [
+              "컴퓨터(Computer)",
+              "기록을 남긴 컴퓨터",
+              "OFFICE-WIN01"
+            ],
+            [
+              "시각(SystemTime)",
+              "기록이 만들어진 UTC 시각",
+              "2026-12-05T13:38:32.78Z"
+            ]
+          ],
+          "widths": [
+            36,
+            46,
+            45
+          ]
+        },
+        {
+          "type": "h",
+          "text": "채널 확인"
+        },
+        {
+          "type": "command",
+          "id": "C01-12",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "$channels = 'Security', 'System',\n  'Microsoft-Windows-Sysmon/Operational',\n  'Microsoft-Windows-PowerShell/Operational',\n  'Microsoft-Windows-Windows Defender/Operational'\nGet-WinEvent -ListLog $channels |\n  Select-Object LogName,IsEnabled,RecordCount",
+          "purpose": "이 책에서 읽을 다섯 채널이 켜져 있는지 확인한다.",
+          "syntax": "$channels는 채널 이름 목록을 담는 변수이다. Get-WinEvent -ListLog는 이벤트 내용 대신 채널 정보를 출력한다. 줄 끝의 쉼표와 파이프(|) 뒤에서 줄을 바꾸면 다음 줄까지 한 명령이다.",
+          "result": "다섯 채널 모두 IsEnabled가 True이다. RecordCount는 채널에 지금 보관된 기록 수이다."
+        },
+        {
+          "type": "code",
+          "text": "LogName                                        IsEnabled RecordCount\n-------                                        --------- -----------\nSecurity                                            True         950\nSystem                                              True         429\nMicrosoft-Windows-Sysmon/Operational                True        5865\nMicrosoft-Windows-PowerShell/Operational            True         165\nMicrosoft-Windows-Windows Defender/Operational      True         241"
+        },
+        {
+          "type": "table",
+          "head": [
+            "채널",
+            "담는 기록",
+            "켜는 곳"
+          ],
+          "rows": [
+            [
+              "Security",
+              "로그온·계정·권한 사용(감사 정책에 따름)",
+              "Windows 기본"
+            ],
+            [
+              "System",
+              "서비스·드라이버·시스템 상태",
+              "Windows 기본"
+            ],
+            [
+              "Sysmon/Operational",
+              "프로세스 생성·네트워크 연결·레지스트리 등",
+              "Sysmon 설치(setup.ps1)"
+            ],
+            [
+              "PowerShell/Operational",
+              "스크립트 블록(4104) 등",
+              "스크립트 블록 로깅(setup.ps1)"
+            ],
+            [
+              "Windows Defender/Operational",
+              "탐지·조치·설정 변경",
+              "Windows 기본"
+            ]
+          ],
+          "widths": [
+            42,
+            55,
+            30
+          ]
+        },
+        {
+          "type": "p",
+          "text": "채널이 켜져 있어도 모든 활동이 기록되지는 않는다. Security 채널에 무엇이 기록될지는 감사 정책이 정한다. 로그온 감사를 확인한다. auditpol.exe는 감사 정책을 조회·변경하는 Windows 도구이다. 하위 범주를 GUID로 지정하면 Windows 표시 언어와 관계없이 같은 항목을 읽는다."
+        },
+        {
+          "type": "command",
+          "id": "C01-13",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "auditpol.exe /get /subcategory:'{0CCE9215-69AE-11D9-BED3-505054503030}'",
+          "purpose": "로그온 감사가 성공과 실패를 모두 기록하는지 확인한다.",
+          "syntax": "/get은 현재 정책을 읽기만 한다. {0CCE9215-…}는 Logon 하위 범주의 GUID이다.",
+          "result": "Logon 줄이 Success and Failure이다."
+        },
+        {
+          "type": "h",
+          "text": "로그온 이벤트 4624"
+        },
+        {
+          "type": "p",
+          "text": "4624는 로그온 세션이 만들어졌다는 Security 이벤트이다(An account was successfully logged on). 사람의 로그인뿐 아니라 서비스 시작에도 생긴다. 측정한 환경에서 최근 4624 20건은 모두 SYSTEM 계정의 서비스 로그온(유형 5)이었다. 그래서 계정 이름 Docker로 범위를 좁힌다."
+        },
+        {
+          "type": "command",
+          "id": "C01-14",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "$filter = @{ LogName = 'Security'; Id = 4624; Data = 'Docker' }\n$event = Get-WinEvent -FilterHashtable $filter -MaxEvents 1\n$event | Format-List TimeCreated,Id,RecordId,Message",
+          "purpose": "Docker 계정의 가장 최근 로그온 기록 한 건을 읽는다.",
+          "syntax": "@{ }는 해시 테이블(이름 = 값 목록)이다. -FilterHashtable은 채널(LogName), 이벤트 ID(Id), 이벤트 데이터에 들어 있는 값(Data)으로 고른다. -MaxEvents 1은 가장 최근 한 건이다. Format-List는 속성을 한 줄에 하나씩 출력한다.",
+          "result": "RecordId와 TimeCreated를 사건 노트에 적는다. Message에서 Logon Type과 New Logon의 Account Name, Logon ID를 찾는다."
+        },
+        {
+          "type": "code",
+          "text": "TimeCreated : 12/5/2026 10:38:32 PM\nId          : 4624\nRecordId    : 726\nMessage     : An account was successfully logged on.\n              Subject:\n                Account Name:    OFFICE-WIN01$\n              Logon Information:\n                Logon Type:      2\n              New Logon:\n                Account Name:    Docker\n                Account Domain:  OFFICE-WIN01\n                Logon ID:        0x38992\n              Process Information:\n                Process Name:    C:\\Windows\\System32\\svchost.exe\n              …"
+        },
+        {
+          "type": "p",
+          "text": "Subject는 로그온을 요청한 쪽, New Logon은 만들어진 세션의 계정이다. 이 기록은 Windows가 시작될 때 Docker 계정으로 자동 로그온한 것이다. 유형 2는 대화형(Interactive) 로그온이다. Logon ID 0x38992는 이 세션의 번호이며, 이 세션에서 실행된 프로세스의 기록에도 같은 값이 남는다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "Logon Type",
+            "이름",
+            "예"
+          ],
+          "rows": [
+            [
+              "2",
+              "Interactive",
+              "콘솔에서 로그온"
+            ],
+            [
+              "3",
+              "Network",
+              "공유 폴더 접근 등 네트워크 인증"
+            ],
+            [
+              "5",
+              "Service",
+              "서비스 시작"
+            ],
+            [
+              "7",
+              "Unlock",
+              "잠긴 화면 해제"
+            ],
+            [
+              "10",
+              "RemoteInteractive",
+              "원격 데스크톱(RDP)"
+            ]
+          ],
+          "widths": [
+            24,
+            40,
+            63
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Message는 사람이 읽기 위한 문장이다. Wazuh와 비교할 때는 원본 XML의 필드 이름을 쓴다. ToXml()은 이벤트를 XML 문자열로 출력한다."
+        },
+        {
+          "type": "command",
+          "id": "C01-15",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "$event.ToXml()",
+          "purpose": "같은 기록의 원본 XML을 읽는다.",
+          "syntax": "$event는 C01-14에서 담은 이벤트이다. 창을 새로 열었다면 C01-14를 먼저 실행한다.",
+          "result": "한 줄로 긴 XML이 출력된다. System 요소에서 EventID·EventRecordID·Channel·Computer·TimeCreated를, EventData 요소에서 TargetUserName·TargetLogonId·LogonType을 찾는다."
+        },
+        {
+          "type": "code",
+          "text": "<System>\n  <Provider Name='Microsoft-Windows-Security-Auditing' …/>\n  <EventID>4624</EventID>\n  <TimeCreated SystemTime='2026-12-05T13:38:32.7874558Z'/>\n  <EventRecordID>726</EventRecordID>\n  <Execution ProcessID='860' ThreadID='924'/>\n  <Channel>Security</Channel>\n  <Computer>OFFICE-WIN01</Computer>\n</System>\n<EventData>\n  <Data Name='TargetUserName'>Docker</Data>\n  <Data Name='TargetLogonId'>0x38992</Data>\n  <Data Name='LogonType'>2</Data>\n  <Data Name='ProcessName'>C:\\Windows\\System32\\svchost.exe</Data>\n  …\n</EventData>"
+        },
+        {
+          "type": "p",
+          "text": "읽기 쉽도록 줄을 나누고 일부 필드만 옮겼다. Data 요소의 Name 속성이 필드 이름이고 태그 사이가 값이다. TimeCreated의 SystemTime은 끝이 Z이므로 UTC이다. Format-List가 보여 준 10:38:32 PM은 같은 시각을 한국 표준시로 표시한 것이다."
+        },
+        {
+          "type": "h",
+          "text": "Sysmon 프로세스 생성 이벤트 1"
+        },
+        {
+          "type": "p",
+          "text": "Sysmon 이벤트 1(Process creation)은 새 프로세스의 실행 파일, 명령줄, 계정, 부모 프로세스를 기록한다. 1.6에서 실행한 whoami.exe를 찾는다."
+        },
+        {
+          "type": "command",
+          "id": "C01-16",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "$sysmon = 'Microsoft-Windows-Sysmon/Operational'\n$pfilter = @{ LogName = $sysmon; Id = 1\n  Data = 'C:\\Windows\\System32\\whoami.exe' }\n$processEvent = Get-WinEvent -FilterHashtable $pfilter `\n  -MaxEvents 1\n$processEvent | Format-List TimeCreated,Id,RecordId,Message",
+          "purpose": "whoami.exe가 실행된 가장 최근 기록을 읽는다.",
+          "syntax": "Data에 실행 파일 경로를 주면 Image 값이 그 경로인 기록을 고른다. 해시 테이블 안에서 줄을 바꾸면 세미콜론 없이 다음 항목을 쓸 수 있다.",
+          "result": "Image가 C:\\Windows\\System32\\whoami.exe, User가 OFFICE-WIN01\\Docker, ParentImage가 powershell.exe이다."
+        },
+        {
+          "type": "code",
+          "text": "TimeCreated : 12/5/2026 11:34:20 PM\nId          : 1\nRecordId    : 6003\nMessage     : Process Create:\n              UtcTime: 2026-12-05 14:34:20.228\n              ProcessGuid: {1b387ab5-20ec-6b14-ad02-000000000300}\n              ProcessId: 5224\n              Image: C:\\Windows\\System32\\whoami.exe\n              CommandLine: \"C:\\WINDOWS\\system32\\whoami.exe\"\n              User: OFFICE-WIN01\\Docker\n              LogonId: 0x38992\n              IntegrityLevel: High\n              ParentProcessId: 5932\n              ParentImage: C:\\Windows\\System32\\WindowsPowerShell\\\n                           v1.0\\powershell.exe\n              …"
+        },
+        {
+          "type": "table",
+          "head": [
+            "필드",
+            "뜻",
+            "이 기록의 값"
+          ],
+          "rows": [
+            [
+              "Image",
+              "실행 파일 경로",
+              "whoami.exe"
+            ],
+            [
+              "CommandLine",
+              "인수를 포함한 명령줄",
+              "\"C:\\WINDOWS\\system32\\whoami.exe\""
+            ],
+            [
+              "User",
+              "프로세스를 실행한 계정",
+              "OFFICE-WIN01\\Docker"
+            ],
+            [
+              "LogonId",
+              "실행한 로그온 세션",
+              "0x38992"
+            ],
+            [
+              "ParentImage",
+              "부모 프로세스의 실행 파일",
+              "powershell.exe"
+            ],
+            [
+              "ProcessId · ProcessGuid",
+              "프로세스 번호 · 고유 식별자",
+              "5224 · {1b387ab5-20ec-…}"
+            ],
+            [
+              "IntegrityLevel",
+              "무결성 수준",
+              "High(관리자 권한)"
+            ]
+          ],
+          "widths": [
+            38,
+            42,
+            47
+          ]
+        },
+        {
+          "type": "p",
+          "text": "LogonId 0x38992는 4624 기록 726의 TargetLogonId와 같다. 이 whoami.exe는 Windows 시작 때 만들어진 Docker의 대화형 로그온 세션에서 실행되었다. 로그온 기록과 프로세스 기록은 이 값으로 연결한다. 2장에서 이 연결을 다시 쓴다."
+        },
+        {
+          "type": "h",
+          "text": "프로세스 ID 두 가지"
+        },
+        {
+          "type": "command",
+          "id": "C01-17",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "$processEvent.ToXml()\n(Get-Process Sysmon64).Id",
+          "purpose": "Sysmon 기록의 두 프로세스 ID를 비교한다.",
+          "syntax": "Get-Process는 실행 중인 프로세스를 읽는다. .Id는 그 프로세스 ID만 출력한다.",
+          "result": "XML의 Execution ProcessID와 Sysmon64의 Id가 같다(측정값 4660). EventData의 ProcessId(5224)는 whoami.exe의 번호이다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "위치",
+            "이름",
+            "값",
+            "뜻"
+          ],
+          "rows": [
+            [
+              "System/Execution",
+              "ProcessID",
+              "4660",
+              "기록을 남긴 프로세스(Sysmon64.exe)"
+            ],
+            [
+              "EventData",
+              "ProcessId",
+              "5224",
+              "새로 실행된 프로세스(whoami.exe)"
+            ]
+          ],
+          "widths": [
+            30,
+            24,
+            14,
+            59
+          ]
+        },
+        {
+          "type": "p",
+          "text": "새로 실행된 프로그램을 조사할 때는 EventData의 ProcessId를 쓴다. 대소문자만 다른 두 이름(ProcessID·ProcessId)을 혼동하지 않는다. Windows는 끝난 프로세스의 번호를 다시 쓰므로 PID만으로 같은 프로세스라고 판단하지 않는다. ProcessGuid와 시각을 함께 적는다."
+        }
+      ]
+    },
+    {
+      "title": "1.8  에이전트가 읽는 채널",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Windows에 기록이 있어도 Wazuh 에이전트가 그 채널을 읽지 않으면 Manager로 가지 않는다. 에이전트 설정은 C:\\Program Files (x86)\\ossec-agent\\ossec.conf에 있다. 먼저 두 서비스가 실행 중인지 확인한다."
+        },
+        {
+          "type": "command",
+          "id": "C01-18",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "Get-Service WazuhSvc,Sysmon64 |\n  Select-Object Name,Status,StartType",
+          "purpose": "Wazuh 에이전트와 Sysmon 서비스의 상태를 확인한다.",
+          "syntax": "Get-Service는 서비스 상태를 읽는다. StartType은 시작 유형이다.",
+          "result": "두 서비스 모두 Status가 Running, StartType이 Automatic이다."
+        },
+        {
+          "type": "command",
+          "id": "C01-19",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "$agentDir = 'C:\\Program Files (x86)\\ossec-agent'\n(Get-Content -LiteralPath \"$agentDir\\ossec.conf\")[39..48]",
+          "purpose": "Security 채널을 읽는 설정을 확인한다.",
+          "syntax": "Get-Content는 파일을 줄 단위로 읽는다. 괄호 뒤의 [39..48]은 40번째부터 49번째 줄까지이다(번호는 0부터 센다). -LiteralPath는 경로의 특수 문자를 해석하지 않는다.",
+          "result": "localfile 블록에 location Security, log_format eventchannel, query가 있다."
+        },
+        {
+          "type": "code",
+          "text": "  <localfile>\n    <location>Security</location>\n    <log_format>eventchannel</log_format>\n    <query>Event/System[EventID != 5145 and\n      EventID != 5156 and EventID != 5447 and\n      EventID != 4656 and EventID != 4658 and\n      EventID != 4663 and EventID != 4660 and\n      EventID != 4670 and EventID != 4690 and\n      EventID != 4703 and EventID != 4907 and\n      EventID != 5152 and EventID != 5157]</query>\n  </localfile>"
+        },
+        {
+          "type": "p",
+          "text": "localfile 블록 하나가 읽을 대상 하나이다. location은 채널 이름, log_format eventchannel은 Windows 이벤트 채널 형식이다. query는 XPath 식으로 읽을 기록을 고른다. 이 query는 열세 가지 이벤트 ID를 뺀다. 파일 접근(4656·4663)과 Windows 방화벽 연결(5156·5157) 등 양이 많은 기록이다. 4624는 빠지지 않는다."
+        },
+        {
+          "type": "box",
+          "kind": "blind",
+          "text": [
+            "query에서 뺀 이벤트는 Windows의 Security 채널에는 있지만 Manager로 오지 않는다. 예를 들어 파일 접근 감사를 켜도 4663은 Wazuh에서 검색되지 않는다. 이후 장에서 이 이벤트가 필요하면 이 설정부터 바꾼다."
+          ]
+        },
+        {
+          "type": "command",
+          "id": "C01-20",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "(Get-Content -LiteralPath \"$agentDir\\ossec.conf\")[208..224]",
+          "purpose": "설치 스크립트가 추가한 채널 세 개를 확인한다.",
+          "syntax": "C01-19와 같은 방식으로 209번째부터 225번째 줄을 읽는다.",
+          "result": "Sysmon, PowerShell, Windows Defender의 Operational 채널이 각각 localfile로 있다. 파일은 </ossec_config>로 끝난다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "location",
+            "log_format",
+            "추가한 곳"
+          ],
+          "rows": [
+            [
+              "Application · Security · System",
+              "eventchannel",
+              "에이전트 기본 설정"
+            ],
+            [
+              "active-response\\active-responses.log",
+              "syslog",
+              "에이전트 기본 설정"
+            ],
+            [
+              "Microsoft-Windows-Sysmon/Operational",
+              "eventchannel",
+              "setup.ps1"
+            ],
+            [
+              "Microsoft-Windows-PowerShell/Operational",
+              "eventchannel",
+              "setup.ps1"
+            ],
+            [
+              "Microsoft-Windows-Windows Defender/Operational",
+              "eventchannel",
+              "setup.ps1"
+            ]
+          ],
+          "widths": [
+            62,
+            25,
+            40
+          ]
+        },
+        {
+          "type": "h",
+          "text": "에이전트 로그"
+        },
+        {
+          "type": "p",
+          "text": "ossec.log는 에이전트 자신의 동작 기록이다. Windows 이벤트가 아니다. Manager 연결과 채널 읽기 오류를 확인할 때 읽는다."
+        },
+        {
+          "type": "command",
+          "id": "C01-21",
+          "where": "Windows 실습 PC · 관리자 PowerShell",
+          "text": "Get-Content -LiteralPath \"$agentDir\\ossec.log\" -Tail 12",
+          "purpose": "에이전트의 최근 동작 기록을 읽는다.",
+          "syntax": "-Tail 12는 파일의 마지막 12줄이다.",
+          "result": "Connected to the server ([10.20.32.100]:1514/tcp)와 Agent is now online이 있다. ERROR나 WARNING이 반복되면 부록 B를 따른다."
+        },
+        {
+          "type": "code",
+          "text": "2026/12/05 22:39:04 wazuh-agent: INFO: Started (pid: 8692).\n2026/12/05 22:39:14 wazuh-agent: INFO: (4102): Connected to\n  the server ([10.20.32.100]:1514/tcp).\n2026/12/05 22:39:14 wazuh-agent: INFO: Agent is now online.\n  Process unlocked, continuing...\n2026/12/05 22:40:00 sca: INFO: Security Configuration\n  Assessment scan finished. Duration: 57 seconds."
+        },
+        {
+          "type": "p",
+          "text": "ossec.log의 시각은 Windows의 지역 시각(한국 표준시)이고 시간대 표시가 없다. 22:39:14는 UTC 13:39:14이다. Manager 쪽 기록과 비교할 때는 9시간을 뺀다."
+        }
+      ]
+    },
+    {
+      "title": "1.9  원본과 경보 대조",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "1.7에서 읽은 Sysmon 기록 6003을 Manager와 Discover에서 찾는다. Manager는 받은 기록을 두 곳에 쓴다(도식 1-5). archives.json에는 받은 기록 전체를, alerts.json에는 규칙과 일치한 기록만 쓴다. Core 수집기는 alerts.json만 경보 색인(wazuh-alerts-4.x-*)으로 보낸다."
+        },
+        {
+          "type": "image",
+          "path": "assets/figures/rev02/chapter01/event-path.png",
+          "caption": "도식 1-5. Windows 이벤트가 경보가 되기까지.",
+          "width_mm": 127
+        },
+        {
+          "type": "h",
+          "text": "Manager의 archives에서 찾기"
+        },
+        {
+          "type": "command",
+          "id": "C01-22",
+          "where": "Core VM · ccc 터미널",
+          "text": "sudo docker exec xoc-core-security-path-siem-1 \\\n  grep -rh '\"eventRecordID\":\"6003\"' /var/ossec/logs/archives/ \\\n  | grep office-win01 | head -n 1 | python3 -m json.tool",
+          "purpose": "Manager가 받은 기록 중 기록 번호 6003을 찾는다.",
+          "syntax": "docker exec로 siem 컨테이너 안에서 grep을 실행한다. -r은 디렉터리 아래 파일을 모두 읽고 -h는 파일 이름을 붙이지 않는다. archives.json은 약 10분마다 날짜별 파일(2026/Dec/ossec-archive-05-NNN.json)로 넘어가므로 디렉터리 전체를 찾는다. 기록 번호는 채널마다 따로 매기므로 에이전트 이름으로 한 번 더 고른다. 같은 줄이 여러 파일에 있을 수 있어 head -n 1로 한 건만 남긴다. python3 -m json.tool은 JSON을 들여 써서 출력한다.",
+          "result": "data.win.system 아래의 eventRecordID가 6003, channel이 Sysmon, computer가 OFFICE-WIN01이다. 6003은 책의 값이므로 자신의 RecordId로 바꾼다."
+        },
+        {
+          "type": "code",
+          "text": "{\n    \"timestamp\": \"2026-12-05T14:34:22.669+0000\",\n    \"agent\": {\n        \"id\": \"002\",\n        \"name\": \"office-win01\",\n        \"ip\": \"172.30.70.2\"\n    },\n    \"decoder\": {\n        \"name\": \"windows_eventchannel\"\n    },\n    \"data\": {\n        \"win\": {\n            \"system\": {\n                \"providerName\": \"Microsoft-Windows-Sysmon\",\n                \"eventID\": \"1\",\n                \"systemTime\": \"2026-12-05T14:34:20.2358325Z\",\n                \"eventRecordID\": \"6003\",\n                \"processID\": \"4660\",\n                \"channel\": \"Microsoft-Windows-Sysmon/Operational\",\n                \"computer\": \"OFFICE-WIN01\",\n                …\n            },\n            \"eventdata\": {\n                \"processId\": \"5224\",\n                \"image\": \"C:\\\\\\\\Windows\\\\\\\\System32\\\\\\\\whoami.exe\",\n                \"logonId\": \"0x38992\",\n                …\n            }\n        }\n    },\n    \"location\": \"EventChannel\"\n}"
+        },
+        {
+          "type": "table",
+          "head": [
+            "Windows XML",
+            "Wazuh 필드",
+            "값"
+          ],
+          "rows": [
+            [
+              "System/EventID",
+              "data.win.system.eventID",
+              "1"
+            ],
+            [
+              "System/EventRecordID",
+              "data.win.system.eventRecordID",
+              "6003"
+            ],
+            [
+              "System/Channel",
+              "data.win.system.channel",
+              "…Sysmon/Operational"
+            ],
+            [
+              "System/Computer",
+              "data.win.system.computer",
+              "OFFICE-WIN01"
+            ],
+            [
+              "System/TimeCreated SystemTime",
+              "data.win.system.systemTime",
+              "14:34:20.236Z"
+            ],
+            [
+              "System/Execution ProcessID",
+              "data.win.system.processID",
+              "4660"
+            ],
+            [
+              "EventData/ProcessId",
+              "data.win.eventdata.processId",
+              "5224"
+            ],
+            [
+              "(Manager가 받은 시각)",
+              "timestamp",
+              "14:34:22.669Z"
+            ]
+          ],
+          "widths": [
+            42,
+            52,
+            33
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Wazuh는 공통 정보를 data.win.system 아래에, 사건별 값을 data.win.eventdata 아래에 둔다. 필드 이름의 첫 글자는 소문자로 바뀐다. systemTime은 Windows가 기록한 시각이고 timestamp는 Manager가 받은 시각이다. 이 기록에서는 2.4초 차이였다."
+        },
+        {
+          "type": "p",
+          "text": "이 기록에는 rule 항목이 없다. 받은 기록이 어떤 규칙과도 일치하지 않았다는 뜻이다. 그래서 alerts.json에도, Discover의 wazuh-alerts-*에도 없다. agent.ip 172.30.70.2는 1.2에서 본 Windows 안의 주소이다."
+        },
+        {
+          "type": "p",
+          "text": "eventdata의 경로 값에는 역슬래시가 여러 번 겹쳐 보인다. Wazuh가 원본의 역슬래시를 이스케이프해 저장하고, json.tool이 이를 다시 이스케이프해 출력했기 때문이다. 경로로 검색할 때는 이 점을 고려한다. 검색식의 이스케이프는 3장에서 다룬다."
+        },
+        {
+          "type": "h",
+          "text": "경보가 된 기록"
+        },
+        {
+          "type": "p",
+          "text": "같은 방법으로 경보가 된 기록을 하나 본다. 측정한 환경에서는 Windows Defender 채널의 5007(설정 변경, 기록 번호 231, 13:38:40.8Z)이 규칙 62154(수준 5)와 일치했다. 이 경보는 Windows가 시작될 때마다 몇 건씩 생겼다. 이 기록은 archives.json과 alerts.json에 모두 있고, Discover의 wazuh-alerts-*에서 다음 검색식으로 찾는다."
+        },
+        {
+          "type": "command",
+          "id": "Q01-02",
+          "where": "독자 PC · Discover",
+          "text": "agent.name: \"office-win01\" and rule.id: \"62154\"",
+          "purpose": "Defender 설정 변경 경보를 찾는다.",
+          "syntax": "and는 두 조건을 모두 만족하는 문서를 고른다.",
+          "result": "data.win.system.channel이 Microsoft-Windows-Windows Defender/Operational, eventID가 5007인 경보가 나온다. 경보를 펼쳐 eventRecordID와 systemTime을 Windows의 Get-WinEvent 결과와 비교한다."
+        },
+        {
+          "type": "image",
+          "path": "assets/screens/rev02/chapter01/discover-rule-62154.png",
+          "caption": "화면 1-4. 규칙 62154 경보 검색 결과. 측정한 환경에서는 24시간 동안 33건이었다.",
+          "width_mm": 127,
+          "role": "screenshot"
+        },
+        {
+          "type": "table",
+          "head": [
+            "찾은 곳",
+            "Sysmon 6003 (whoami.exe)",
+            "Defender 231 (5007)"
+          ],
+          "rows": [
+            [
+              "Windows 채널",
+              "있음",
+              "있음"
+            ],
+            [
+              "Manager archives.json",
+              "있음 · rule 없음",
+              "있음 · rule 62154"
+            ],
+            [
+              "Manager alerts.json",
+              "없음",
+              "있음"
+            ],
+            [
+              "Discover wazuh-alerts-*",
+              "없음",
+              "있음"
+            ]
+          ],
+          "widths": [
+            40,
+            44,
+            43
+          ]
+        },
+        {
+          "type": "box",
+          "kind": "blind",
+          "text": [
+            "에이전트가 채널을 읽기 시작하기 전에 생긴 기록은 Manager로 오지 않는다. Wazuh 에이전트는 기본 설정에서 시작한 뒤의 새 기록만 읽는다(only-future-events). 측정한 환경에서 1.7의 4624 기록 726(13:38:32Z, Windows 시작 때의 자동 로그온)은 archives.json에도 없었다. Windows 실습 PC가 다시 시작된 뒤 처음 받은 기록은 13:38:40Z였다. 부팅 직후 몇 초의 기록은 Windows에서만 확인할 수 있다."
+          ]
+        },
+        {
+          "type": "image",
+          "path": "assets/figures/rev02/chapter01/no-result.png",
+          "caption": "도식 1-6. 검색 결과가 없을 때 확인하는 순서.",
+          "width_mm": 127
+        },
+        {
+          "type": "p",
+          "text": "검색 결과가 없으면 도식 1-6의 순서로 범위를 좁힌다. ①Windows에 원본이 있는지(C01-14·C01-16), ②에이전트가 그 채널을 읽는지(C01-18~C01-21), ③Manager가 받았는지(C01-03·C01-22), ④경보가 되었는지와 Discover의 기간·데이터 보기가 맞는지를 차례로 확인한다. 앞 단계에서 없으면 뒤 단계는 볼 필요가 없다."
+        }
+      ]
+    },
+    {
+      "title": "1.10  기준 상태 남기기",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "p",
+          "text": "이후 장의 실습은 Windows의 계정·서비스·레지스트리·로그를 바꾼다. 바뀐 것을 찾고 되돌리려면 바뀌기 전의 상태를 남겨 두어야 한다."
+        },
+        {
+          "type": "h",
+          "text": "Windows 디스크와 스냅샷"
+        },
+        {
+          "type": "p",
+          "text": "Windows 실습 PC의 디스크는 Core VM의 /var/lib/xoc-windows에 있다. 설치 직후 측정한 크기는 11GB이다. sudo xoc windows remove는 컨테이너만 지우고 이 디스크는 남긴다. 다시 install을 실행하면 같은 디스크로 Windows를 켠다. 따라서 Windows 상태를 되돌리는 방법은 Core VM의 스냅샷이다."
+        },
+        {
+          "type": "table",
+          "head": [
+            "스냅샷",
+            "시점",
+            "되돌아갈 때"
+          ],
+          "rows": [
+            [
+              "xoc-ready",
+              "1권 1.8 · Core 설치 직후",
+              "Core 설치 직후로 되돌릴 때"
+            ],
+            [
+              "windows-ready",
+              "이 절 · Windows 실습 PC 확인 직후",
+              "2권 실습으로 바뀐 Windows를 되돌릴 때"
+            ]
+          ],
+          "widths": [
+            28,
+            48,
+            51
+          ]
+        },
+        {
+          "type": "p",
+          "text": "Core VM을 정상 종료한 뒤 VMware에서 windows-ready 스냅샷을 만든다. Windows 컨테이너는 종료 대기 시간 120초, 재시작 정책 unless-stopped로 만들어져 있다. Core VM이 꺼질 때 Docker가 컨테이너에 종료 신호를 보내면 컨테이너가 Windows를 정상 종료한다. Core VM이 켜지면 Docker가 컨테이너를 다시 시작한다."
+        },
+        {
+          "type": "command",
+          "id": "C01-23",
+          "where": "Core VM · ccc 터미널",
+          "text": "sudo shutdown -h now",
+          "purpose": "스냅샷을 만들기 위해 Core VM을 정상 종료한다.",
+          "syntax": "shutdown -h now는 지금 바로 종료 절차를 시작한다. 실행 중인 서비스와 컨테이너를 멈춘 뒤 전원을 끈다. 측정한 환경에서 Windows 컨테이너가 멈추는 데 약 9초가 걸렸다.",
+          "result": "SSH 연결이 끊기고 VMware에서 VM이 꺼진 상태로 바뀐다."
+        },
+        {
+          "type": "command",
+          "id": "C01-24",
+          "where": "Core VM · ccc 터미널",
+          "text": "sudo xoc windows status",
+          "purpose": "스냅샷을 만들고 Core VM을 다시 켠 뒤 Windows 실습 PC가 돌아왔는지 확인한다.",
+          "syntax": "1.5의 상태 확인과 같다.",
+          "result": "에이전트 줄이 Active이다. 측정한 환경에서 컨테이너가 시작되고 약 30초 뒤에 에이전트가 Manager에 다시 연결되었다. Disconnected이면 1분 뒤 다시 실행한다."
+        },
+        {
+          "type": "box",
+          "kind": "field",
+          "text": [
+            "스냅샷으로 되돌리면 그 이후 Manager와 Indexer에 저장된 기록도 함께 사라진다. 조사에 필요한 기록과 메모는 되돌리기 전에 독자 PC로 옮긴다."
+          ]
+        },
+        {
+          "type": "h",
+          "text": "사건 노트"
+        },
+        {
+          "type": "p",
+          "text": "1권의 사건 노트에 Windows 실습 PC의 기준값을 더한다. 이후 장에서 기록 번호와 시각을 대조할 때 이 값이 출발점이 된다. 양식은 examples/rev02/chapter01/casebook.txt에 있다."
+        },
+        {
+          "type": "h",
+          "text": "완료 점검표"
+        },
+        {
+          "type": "table",
+          "head": [
+            "완료 조건",
+            "직접 기록"
+          ],
+          "rows": [
+            [
+              "/dev/kvm 있음 · Virtualization VT-x(또는 AMD-V)",
+              ""
+            ],
+            [
+              "Windows practice PC is ready. · 설치 시각(UTC)",
+              ""
+            ],
+            [
+              "networks office · default via 10.20.70.1 · setup done",
+              ""
+            ],
+            [
+              "office-win01 Active (ID)",
+              ""
+            ],
+            [
+              "Windows 화면 열림 · OFFICE-WIN01 · Korea Standard Time",
+              ""
+            ],
+            [
+              "4624 한 건의 EventRecordID · 시각",
+              ""
+            ],
+            [
+              "같은 기록을 archives.json에서 찾음",
+              ""
+            ],
+            [
+              "windows-ready 스냅샷",
+              ""
+            ]
+          ],
+          "widths": [
+            85,
+            42
+          ]
+        },
+        {
+          "type": "p",
+          "text": "확인하지 못한 항목은 부록 B의 해당 절을 따른다."
+        }
+      ]
+    },
+    {
+      "title": "1장 정리",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "h",
+          "text": "핵심 정리"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Windows 실습 PC는 Core VM 안의 컨테이너 xoc-windows01이 QEMU/KVM으로 실행하는 Windows 11 평가판이다. Core VM에 중첩 가상화가 필요하다.",
+            "같은 PC를 컨테이너(xoc-windows01), 업무망 주소(10.20.70.10), 컴퓨터 이름(OFFICE-WIN01), 에이전트(office-win01)로 부른다. 조사할 때는 어느 계층의 이름인지 구분한다.",
+            "Windows 이벤트는 컴퓨터·채널·이벤트 ID·기록 번호(EventRecordID)·시각으로 식별한다. 이벤트 ID만으로는 같은 기록인지 알 수 없다.",
+            "Manager는 받은 기록 전체를 archives.json에, 규칙과 일치한 기록만 alerts.json에 쓴다. Discover의 wazuh-alerts-*에는 경보만 있으므로 경보가 없다고 수집되지 않은 것은 아니다."
+          ],
+          "keep": false
+        },
+        {
+          "type": "h",
+          "text": "확인 문제"
+        },
+        {
+          "type": "list",
+          "style": "number",
+          "items": [
+            "Windows 이벤트의 Computer는 OFFICE-WIN01이고 Wazuh 경보의 agent.name은 office-win01이다. 다른 장비라고 판단해도 되는가? 무엇을 더 확인하는가?",
+            "Security 4624 한 건이 Windows에는 있는데 Discover에서 찾을 수 없다. 수집 실패라고 결론 내리기 전에 확인할 곳은 어디인가?",
+            "Sysmon 이벤트 1의 System 영역 ProcessID와 EventData의 ProcessId가 다르다. 새로 실행된 프로그램을 조사할 때 어느 값을 쓰는가?",
+            "sudo xoc windows status의 networks에 bridge가 남아 있다. 설치의 어느 단계가 끝나지 않았는가?"
+          ],
+          "keep": false
+        },
+        {
+          "type": "h",
+          "text": "확인 문제 해설"
+        },
+        {
+          "type": "list",
+          "style": "number",
+          "items": [
+            "판단하면 안 된다. 컴퓨터 이름과 에이전트 이름은 다른 계층의 이름이다. 채널·기록 번호·시각을 원본과 경보에서 함께 대조한다.",
+            "Manager의 archives.json이다. 받은 기록이 규칙과 일치하지 않으면 경보가 되지 않는다. archives에도 없으면 에이전트의 ossec.conf 채널과 ossec.log를 확인한다(도식 1-6).",
+            "EventData의 ProcessId이다. System의 ProcessID는 이벤트를 기록한 Sysmon 프로세스의 ID이다. PID는 재사용되므로 ProcessGuid와 시각도 함께 적는다.",
+            "8단계(업무망 이동)이다. 설치 명령을 다시 실행하면 끝난 단계를 건너뛰고 8단계부터 진행한다."
+          ],
+          "keep": false
+        },
+        {
+          "type": "h",
+          "text": "더 읽을거리"
+        },
+        {
+          "type": "p",
+          "text": "Microsoft 문서의 이벤트 4624 설명이다. 로그온 유형별 의미와 필드 목록을 1.7의 XML과 대조해 읽는다."
+        },
+        {
+          "type": "link",
+          "text": "Microsoft Learn · 4624(S): An account was successfully logged on",
+          "url": "https://learn.microsoft.com/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4624"
+        },
+        {
+          "type": "p",
+          "text": "Sysmon의 이벤트 종류와 설정 파일 형식이다. 이벤트 1의 필드를 확인한다."
+        },
+        {
+          "type": "link",
+          "text": "Microsoft Learn · Sysmon",
+          "url": "https://learn.microsoft.com/sysinternals/downloads/sysmon"
+        },
+        {
+          "type": "p",
+          "text": "Wazuh 에이전트가 Windows 이벤트 채널을 읽는 설정(localfile, eventchannel)이다."
+        },
+        {
+          "type": "link",
+          "text": "Wazuh · Windows event channel",
+          "url": "https://documentation.wazuh.com/current/user-manual/capabilities/log-data-collection/configuration.html"
+        }
+      ]
+    },
+    {
+      "title": "1장 참고 자료",
+      "kind": "body",
+      "level": "section",
+      "break": false,
+      "blocks": [
+        {
+          "type": "h",
+          "text": "[1] xOC Range Core 기준 소스"
+        },
+        {
+          "type": "p",
+          "text": "Windows 실습 PC 설치 스크립트 scripts/office-win.sh와 설계 기록 docs/adr/0021-windows-practice-pc.md가 이 커밋에 있다."
+        },
+        {
+          "type": "link",
+          "text": "xOC Range Core · 기준 커밋 6625b74",
+          "url": "https://github.com/mrgrit/xocrange/tree/6625b747ac1f00009c9f9998f103c8080a9906d8"
+        },
+        {
+          "type": "h",
+          "text": "[2] dockurr/windows"
+        },
+        {
+          "type": "p",
+          "text": "Windows를 컨테이너 안의 QEMU/KVM으로 실행하는 공개 이미지이다. 설치 스크립트는 버전 6.06의 이미지 해시를 고정해 쓴다."
+        },
+        {
+          "type": "link",
+          "text": "dockur/windows",
+          "url": "https://github.com/dockur/windows"
+        },
+        {
+          "type": "h",
+          "text": "[3] Get-WinEvent"
+        },
+        {
+          "type": "link",
+          "text": "Microsoft Learn · Get-WinEvent",
+          "url": "https://learn.microsoft.com/powershell/module/microsoft.powershell.diagnostics/get-winevent"
+        }
+      ]
+    }
+  ]
+}

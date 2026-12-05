@@ -1,0 +1,4 @@
+hostname.exe
+whoami.exe
+Get-Date -Format o
+Get-TimeZone | Select-Object Id,BaseUtcOffset

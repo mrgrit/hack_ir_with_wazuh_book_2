@@ -1,0 +1,6 @@
+$sysmon = 'Microsoft-Windows-Sysmon/Operational'
+$pfilter = @{ LogName = $sysmon; Id = 1
+  Data = 'C:\Windows\System32\whoami.exe' }
+$processEvent = Get-WinEvent -FilterHashtable $pfilter `
+  -MaxEvents 1
+$processEvent | Format-List TimeCreated,Id,RecordId,Message

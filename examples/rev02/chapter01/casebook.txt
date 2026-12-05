@@ -1,0 +1,11 @@
+Windows 실습 PC 기준 상태 (1장)
+Core 커밋:
+Windows 설치 완료 시각(UTC):
+컨테이너: xoc-windows01
+업무망 주소: 10.20.70.10
+컴퓨터 이름: OFFICE-WIN01
+에이전트: office-win01 / ID:
+Windows 시간대:
+4624 기준 기록: EventRecordID / 시각(UTC) / 로그온 유형
+Sysmon 1 기준 기록: EventRecordID / Image / ProcessId
+스냅샷: windows-ready

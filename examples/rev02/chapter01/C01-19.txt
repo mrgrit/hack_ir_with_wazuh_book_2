@@ -1,0 +1,2 @@
+$agentDir = 'C:\Program Files (x86)\ossec-agent'
+(Get-Content -LiteralPath "$agentDir\ossec.conf")[39..48]
