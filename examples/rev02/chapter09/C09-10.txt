@@ -1,0 +1,2 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Windows Defender/Operational'; Id=1000,1001; StartTime=$t9 } |
+  Sort-Object RecordId | Format-Table Id,RecordId,TimeCreated -AutoSize

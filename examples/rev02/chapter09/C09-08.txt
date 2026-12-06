@@ -1,0 +1,2 @@
+Restart-Service WazuhSvc
+Get-Service WazuhSvc | Format-Table Name,Status

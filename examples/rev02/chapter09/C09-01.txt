@@ -1,0 +1,2 @@
+Get-Content 'C:\Program Files (x86)\ossec-agent\ossec.conf' | Select-String -Pattern '<rootcheck>' -Context 0,4 |
+  Select-Object -First 1 | ForEach-Object { $_.Line; $_.Context.PostContext }

@@ -1,0 +1,3 @@
+$t9 = Get-Date
+$m9 = "$env:WINDIR\System32\zsyhide.dll"
+New-Item -ItemType File -Path $m9 | Format-List FullName,Length

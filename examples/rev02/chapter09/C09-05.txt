@@ -1,0 +1,3 @@
+$f9 = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Startup\book2_ch09.cmd"
+Set-Content -LiteralPath $f9 -Value '@echo book2 chapter 9' -Encoding ASCII
+Get-FileHash -LiteralPath $f9 -Algorithm SHA256 | Format-List Hash

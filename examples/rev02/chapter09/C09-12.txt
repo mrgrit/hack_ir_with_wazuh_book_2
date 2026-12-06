@@ -1,0 +1,7 @@
+/var/ossec/framework/python/bin/python3 - <<'EOF'
+import sqlite3
+c = sqlite3.connect('/var/ossec/queue/db/002.db')
+q = "select datetime(date_first,'unixepoch'), datetime(date_last,'unixepoch'), substr(log,1,45) from pm_event"
+for r in c.execute(q): print(*r)
+EOF
+exit

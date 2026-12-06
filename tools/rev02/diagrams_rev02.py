@@ -343,6 +343,23 @@ def chapter08():
     f.label((20,580,1480,690),'고친 것은 기록과 재점검 결과, 두 가지로 확인한다.',36)
     f.save(8,'fix')
 
+def chapter09():
+    # 9-1 learning order
+    f=Figure(560)
+    steps=[('9.1','기준값\nrootcheck · FIM'),('9.2','시험 파일\n두 개'),('9.3','Wazuh 경보\n513 · 554'),('9.4','파일 판정\n해시 · 서명 · 검사')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'9.5에서 외부 판정의 범위를 보고, 9.6에서 되돌리고 경보를 모은다.',40);f.save(9,'roadmap')
+
+    # 9-2 what each alert is based on
+    f=Figure(700)
+    f.box((20,40,730,330),'rootcheck 513 · 수준 9\n파일 이름 · 경로가 목록과 같다\n해시 없음',0,30)
+    f.box((770,40,1480,330),'FIM 554 · 수준 5\n감시 폴더에 파일이 생겼다\nSHA-256 · MD5 · 크기',1,30)
+    f.box((20,390,1480,560),'판정 근거: 크기 · SHA-256 · 서명 · Defender 검사 · 만든 프로세스(Sysmon 11)',3,30)
+    f.label((20,580,1480,690),'경보는 조사를 시작하는 신호다. 판정은 근거를 모아 내린다.',36)
+    f.save(9,'basis')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
@@ -352,3 +369,4 @@ if __name__=='__main__':
     chapter06();print('chapter 6 diagrams written')
     chapter07();print('chapter 7 diagrams written')
     chapter08();print('chapter 8 diagrams written')
+    chapter09();print('chapter 9 diagrams written')

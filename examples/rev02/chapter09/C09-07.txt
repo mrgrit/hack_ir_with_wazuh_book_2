@@ -1,0 +1,2 @@
+Start-MpScan -ScanType CustomScan -ScanPath $f9
+Get-MpThreatDetection | Where-Object InitialDetectionTime -gt $t9 | Measure-Object | Format-List Count

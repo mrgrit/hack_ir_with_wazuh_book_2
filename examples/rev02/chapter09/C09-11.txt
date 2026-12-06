@@ -1,0 +1,4 @@
+Remove-Item -LiteralPath $m9,$f9
+Test-Path -LiteralPath $m9,$f9
+Restart-Service WazuhSvc
+Get-Service WazuhSvc,Sysmon64,WinDefend | Format-Table Name,Status

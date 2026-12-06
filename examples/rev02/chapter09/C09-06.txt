@@ -1,0 +1,3 @@
+(Get-AuthenticodeSignature -LiteralPath $f9).Status
+(Get-AuthenticodeSignature -LiteralPath $m9).Status
+(Get-AuthenticodeSignature -LiteralPath "$env:WINDIR\System32\whoami.exe").Status

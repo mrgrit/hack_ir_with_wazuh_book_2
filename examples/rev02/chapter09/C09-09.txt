@@ -1,0 +1,7 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational'; Id=11; StartTime=$t9 } |
+  Where-Object Message -match 'zsyhide|book2_ch09' | Sort-Object RecordId |
+  ForEach-Object {
+    $d = @{}
+    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    '{0} {1} {2} {3}' -f $_.RecordId,$d.ProcessId,$d.Image,$d.TargetFilename
+  }
