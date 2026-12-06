@@ -1,0 +1,4 @@
+auditpol.exe /get /subcategory:'{0CCE9211-69AE-11D9-BED3-505054503030}',
+  '{0CCE9227-69AE-11D9-BED3-505054503030}'
+Get-Service WazuhSvc,Sysmon64 | Format-Table Name,Status
+Get-MpComputerStatus | Format-List RealTimeProtectionEnabled,IsTamperProtected

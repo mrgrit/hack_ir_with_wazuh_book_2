@@ -1,0 +1,3 @@
+Test-Path 'C:\Program Files\osquery'
+Select-String -Path 'C:\Program Files (x86)\ossec-agent\ossec.log' `
+  -SimpleMatch 'osquery' | Select-Object -Last 1

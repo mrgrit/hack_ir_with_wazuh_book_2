@@ -1,0 +1,5 @@
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4699; StartTime=$start } |
+  Format-Table TimeCreated,Id,RecordId -AutoSize
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational';
+  Id=12; StartTime=$start } | Where-Object Message -like '*book2_ch04*' |
+  Format-Table TimeCreated,Id,RecordId -AutoSize

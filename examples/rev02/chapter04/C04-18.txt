@@ -1,0 +1,3 @@
+Get-ScheduledTask -TaskName book2_ch04_task |
+  Format-List TaskName,State,@{n='Execute';e={$_.Actions.Execute}},
+  @{n='UserId';e={$_.Principal.UserId}}

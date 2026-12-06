@@ -1,0 +1,1 @@
+agent.name:"office-win01" and data.win.system.eventID:"4698"

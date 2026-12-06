@@ -1,0 +1,3 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational';
+  Id=13; StartTime=$start } | Where-Object Message -like '*book2_ch04_run*' |
+  Format-List TimeCreated,RecordId,Message

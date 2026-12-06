@@ -1,0 +1,2 @@
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4698; StartTime=$start } |
+  Format-Table TimeCreated,Id,RecordId -AutoSize
