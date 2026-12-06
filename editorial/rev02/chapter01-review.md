@@ -59,6 +59,16 @@
 - 캡션에서 결과·제작 설명을 빼고 대상만 남겼다(화면 1-1, 규칙 62154 화면).
 - 정규표현식의 파이프와 PowerShell 파이프를 C01-21에서 구분해 설명했다.
 
+## 아카데미 강의
+
+- xocrange `contents/academy/windows-intrusion-detection/` (강좌 0.1.0). 원고 커밋 6c0ccdd 기준.
+- 차시 4개: win-practice-pc(1.1~1.5, 강의 1~11쪽), win-event-record(1.6~1.7, 12~26쪽), win-agent-channels(1.8, 27~31쪽), win-raw-vs-alert(1.9~1.10·정리, 32~40쪽). 기록 미션 7개, 그림 41개.
+- 강의 페이지 내용은 `contents/scripts/book2_chapter01.py`, 생성은 `course-from-book2.py`. 명령·검색식은 원고의 같은 번호 블록을 가져온다.
+- Core의 강좌 검사(`academy_content.catalog`) 통과. Core 렌더러(academy.js·academy.css)로 40쪽과 해설을 그려 깨진 그림이 없음을 확인.
+- 2026-12-06 Core(192.168.0.37) 반영: 6625b74에 아카데미 변경 65개 파일만 더한 커밋 객체 177a9af(브랜치 없음)로 릴리스 파일을 만들어 `sudo xoc update --source`로 설치. status installed, 설치본 12e6468d…, xocrange-core·collector active, office-win01 Active. 아카데미 API에 강좌 2개(windows-intrusion-detection 4차시·7미션·40쪽), 카탈로그 25개. 강좌·차시 화면에서 확인.
+- 같은 날 강좌 머리 그림을 강좌별로 바꿈: course.json `banner`(검색식 Q01-01·Q01-03, 카드 표시 WINDOWS), 공방전이 없는 강좌는 7F 칸을 숨김. 커밋 객체 dbc2d23(6625b74 + 66개 파일)로 다시 업데이트, 설치본 920d1212…, 에이전트 3개 Active. 1권 강좌의 머리 그림은 그대로임을 확인.
+- 같은 날 아카데미 변경을 xocrange main에 올림(`ba83da1`, 단위·브라우저 테스트 미실행). main 커밋으로 만든 표준 릴리스 `xocrange-core-20261206-ba83da1`로 Core를 다시 업데이트. `xoc --version`과 화면 왼쪽 위에 이 릴리스 이름이 보이고, 에이전트 3개 Active, 카탈로그 25개, 2권 강좌 카드 WINDOWS. 이 릴리스에는 다른 세션이 main에 올린 릴리스 이름 표시(1cfe155)도 들어 있다. 대장: xocrange `docs/development/CORE-STANDARD.md`.
+
 ## 남은 일
 
 - 삽화(픽셀 화풍)는 아직 없다.
