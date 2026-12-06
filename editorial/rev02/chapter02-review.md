@@ -52,7 +52,15 @@
 - 60204 설명은 규칙 정의(frequency 8)로 바꿨다.
 - 상호 참조(C02-xx, 2.8·2.9)를 생성 후 번호와 대조했다.
 
+## 아카데미 강의
+
+- xocrange `contents/academy/windows-intrusion-detection/` 강좌 0.2.0. 원고 커밋 76a3fd1 기준.
+- 2장 차시 4개: win-rdp-path(2장 머리·2.1~2.3, 강의 41~48쪽), win-logon-failure(2.4~2.5, 49~57쪽), win-account-lockout(2.6, 58~61쪽), win-remote-logon(2.7~2.9·정리, 62~72쪽). 미션 8개.
+- 강의 페이지 내용은 `contents/scripts/book2_chapter02.py`. 미션 쪽은 차시 안 순서로 적고 1장 쪽 수만큼 더한다.
+- Core 강좌 검사(`academy_content.catalog`) 통과(72쪽, 8차시, 15미션). Windows 작업 PC에서는 Defender가 격리한 case-07 파일 때문에 전체 검사를 못 해 이 강좌만 복사해 검사했다.
+- xocrange main `3f0692a`로 릴리스 `xocrange-core-20261206-3f0692a`를 만들어 소유자 시험 Core에 `xoc update --source`로 설치. 브라우저로 2장 32쪽을 모두 넘겨 깨진 그림 0. 대장 `44495f0`.
+
 ## 남은 일
 
 - 삽화 없음.
-- 아카데미 2장 강좌, 2장 영상.
+- 2장 영상.
