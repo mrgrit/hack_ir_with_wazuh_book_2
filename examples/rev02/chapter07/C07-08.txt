@@ -1,0 +1,3 @@
+Get-WinEvent -LogName Security | Format-Table TimeCreated,Id,RecordId -AutoSize
+Get-WinEvent -FilterHashtable @{ LogName='System'; Id=104; StartTime=$start } |
+  Format-List TimeCreated,RecordId,Message

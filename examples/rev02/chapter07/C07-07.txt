@@ -1,0 +1,2 @@
+wevtutil cl Application
+wevtutil cl Security

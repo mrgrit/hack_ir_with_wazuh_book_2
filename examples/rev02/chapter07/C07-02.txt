@@ -1,0 +1,2 @@
+Select-String -Path 'C:\Program Files (x86)\ossec-agent\ossec.conf' -Pattern '<location>' |
+  ForEach-Object { $_.Line.Trim() }

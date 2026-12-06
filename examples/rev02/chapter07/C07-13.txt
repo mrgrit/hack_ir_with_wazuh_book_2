@@ -1,0 +1,10 @@
+Start-Sleep -Seconds 30
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Windows Defender/Operational'; Id=1116,1117; StartTime=$t } |
+  Sort-Object RecordId |
+  ForEach-Object {
+    $d = @{}
+    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    '== {0} {1}' -f $_.Id,$_.TimeCreated
+    [pscustomobject]$d | Format-List 'Threat Name','Path','Process Name','Action Name','Error Code'
+  }
+Test-Path -LiteralPath "$dir\eicar-test.txt"

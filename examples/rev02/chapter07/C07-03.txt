@@ -1,0 +1,4 @@
+Get-MpComputerStatus | Format-List RealTimeProtectionEnabled,IsTamperProtected,AntivirusSignatureVersion
+$start = Get-Date
+$dir = 'C:\Windows\Temp\book2_ch07'
+New-Item -ItemType Directory -Path $dir | Format-List FullName

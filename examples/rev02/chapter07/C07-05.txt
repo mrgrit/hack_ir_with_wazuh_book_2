@@ -1,0 +1,2 @@
+Get-FileHash -LiteralPath "$dir\Security.evtx","$dir\Application.evtx" -Algorithm SHA256 |
+  Format-Table Hash,Path -AutoSize

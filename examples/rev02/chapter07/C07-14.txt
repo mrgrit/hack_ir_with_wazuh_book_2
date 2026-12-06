@@ -1,0 +1,3 @@
+Get-MpThreatDetection | Sort-Object InitialDetectionTime -Descending | Select-Object -First 1 |
+  Format-List DetectionID,InitialDetectionTime,ActionSuccess,ThreatStatusID,RemediationTime,Resources
+Get-MpThreat | Format-List ThreatName,IsActive,DidThreatExecute

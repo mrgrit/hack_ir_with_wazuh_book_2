@@ -1,0 +1,4 @@
+grep -rh '"eventRecordID":"3776"' /var/ossec/logs/archives/ \
+  | grep office-win01 | grep '"channel":"Security"' | head -n 1 \
+  | python3 -m json.tool | grep -E '"(eventID|eventRecordID|systemTime)"'
+exit

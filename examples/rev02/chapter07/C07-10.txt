@@ -1,0 +1,7 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational'; Id=1; StartTime=$start } |
+  Where-Object Message -like '*wevtutil*' | Sort-Object RecordId |
+  ForEach-Object {
+    $d = @{}
+    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    '{0} {1} {2} {3}' -f $_.RecordId,$d.ProcessId,$d.ParentProcessId,$d.CommandLine
+  }

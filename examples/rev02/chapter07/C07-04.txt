@@ -1,0 +1,3 @@
+wevtutil epl Security "$dir\Security.evtx"
+wevtutil epl Application "$dir\Application.evtx"
+Get-ChildItem -LiteralPath $dir | Format-Table Name,Length -AutoSize

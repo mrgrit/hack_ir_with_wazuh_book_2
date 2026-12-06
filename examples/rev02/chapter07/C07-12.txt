@@ -1,0 +1,6 @@
+$t = Get-Date
+$p1 = 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EI'
+$p2 = 'CAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'
+Set-Content -LiteralPath "$dir\eicar-test.txt" -Value ($p1 + $p2) -NoNewline -Encoding ASCII
+Start-Sleep -Seconds 8
+Test-Path -LiteralPath "$dir\eicar-test.txt"

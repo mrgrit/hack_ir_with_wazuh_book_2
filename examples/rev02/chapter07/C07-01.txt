@@ -1,0 +1,4 @@
+hostname
+$PID
+Get-WinEvent -ListLog Security,System,Application,'Microsoft-Windows-Windows Defender/Operational' |
+  Format-Table LogName,LogMode,MaximumSizeInBytes,RecordCount -AutoSize

@@ -1,0 +1,3 @@
+$c = Get-WinEvent -Path "$dir\Security.evtx"
+$c.Count
+$c | Measure-Object RecordId -Minimum -Maximum | Format-List Minimum,Maximum

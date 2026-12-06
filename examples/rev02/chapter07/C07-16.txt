@@ -1,0 +1,3 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Windows Defender/Operational'; Id=5000,5001,5004,5010,5012 } -ErrorAction SilentlyContinue |
+  Measure-Object | Format-List Count
+Get-MpPreference | Format-List DisableRealtimeMonitoring,ExclusionPath

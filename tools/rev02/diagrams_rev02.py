@@ -287,6 +287,43 @@ def chapter06():
     f.label((20,590,1480,740),'Windows 경보는 91815 하나였다. 4104는 ProcessId로, Sysmon은 GUID로 잇는다.',36)
     f.save(6,'guid')
 
+def chapter07():
+    # 7-1 learning order
+    f=Figure(560)
+    steps=[('7.2','원본 보존\nEVTX · 해시'),('7.3','로그 삭제\n1102 · 104'),('7.4','탐지와 조치\n1116 · 1117'),('7.5','설정 변경\n5007')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'7.1에서 로그 크기와 수집 채널을 보고, 7.6에서 경보를 모으고, 7.7에서 확인한다.',40);f.save(7,'roadmap')
+
+    # 7-2 where the Security records remain after clearing
+    f=Figure(640)
+    f.box((20,40,470,330),'Windows 원본\nSecurity 로그\n3776건 → 1건',0,32)
+    f.box((525,40,975,330),'보존 사본\nSecurity.evtx\n3776건 · 해시 같음',1,32)
+    f.box((1030,40,1480,330),'Core archives\nManager가 받은 기록\n3776번 포함',2,32)
+    f.box((20,400,1480,580),'지운 것은 원본 하나다 · 사본과 Core의 기록은 남는다',3,32)
+    f.save(7,'remain')
+
+    # 7-3 who cleared the log
+    f=Figure(700)
+    f.box((20,40,470,320),'Sysmon 1 25138\nwevtutil cl Security\nPID 4476 · 부모 8688',0,30)
+    f.box((525,40,975,320),'Security 1102\n기록 3777\nClientProcessId 4476',1,30)
+    f.box((1030,40,1480,320),'Wazuh 63103\n수준 5\nThe audit log was cleared',2,30)
+    f.arrow((474,180),(521,180));f.arrow((979,180),(1026,180))
+    f.box((20,390,1480,560),'Application 삭제 → System 104(기록 634) → 63104',3,32)
+    f.label((20,580,1480,690),'1102의 ClientProcessId와 Sysmon 1의 ProcessId가 같다.',36)
+    f.save(7,'clear')
+
+    # 7-4 detection then action
+    f=Figure(700)
+    steps=[('03:23:18','EICAR 파일\n쓰기'),('03:23:19','1116 탐지\nNot Applicable'),('03:23:27','파일\n아직 있음'),('03:23:40','1117 조치\nQuarantine')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,40,x+320,320),a+'\n\n'+b,i%3,30)
+        if i<3:f.arrow((x+324,180),(x+368,180))
+    f.box((20,390,1480,560),'Wazuh 62123 수준 12(탐지) · 62124 수준 3(조치)',3,32)
+    f.label((20,580,1480,690),'탐지와 격리 사이에 21초가 있었다. 조치 결과는 1117로 본다.',36)
+    f.save(7,'defender')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
@@ -294,3 +331,4 @@ if __name__=='__main__':
     chapter04();print('chapter 4 diagrams written')
     chapter05();print('chapter 5 diagrams written')
     chapter06();print('chapter 6 diagrams written')
+    chapter07();print('chapter 7 diagrams written')

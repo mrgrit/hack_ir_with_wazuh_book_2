@@ -1,0 +1,2 @@
+$e = Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=1102 } -MaxEvents 1
+([xml]$e.ToXml()).Event.UserData.InnerXml

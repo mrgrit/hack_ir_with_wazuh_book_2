@@ -1,0 +1,2 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Windows Defender/Operational'; Id=5007 } -MaxEvents 1 |
+  Format-List TimeCreated,RecordId,Message
