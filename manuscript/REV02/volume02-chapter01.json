@@ -40,7 +40,7 @@
         },
         {
           "type": "h",
-          "text": "누구를 위한 책인가"
+          "text": "대상 독자"
         },
         {
           "type": "p",
@@ -502,7 +502,7 @@
       ]
     },
     {
-      "title": "1.2  Windows 실습 PC는 어디에 놓이는가",
+      "title": "1.2  xOC Range에서 Windows 실습 PC의 위치",
       "kind": "body",
       "level": "section",
       "break": false,
@@ -534,7 +534,7 @@
           "head": [
             "계층",
             "이름·주소",
-            "어디에서 보이는가"
+            "확인하는 곳"
           ],
           "rows": [
             [

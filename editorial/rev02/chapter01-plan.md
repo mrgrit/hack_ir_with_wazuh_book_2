@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | 도입 | 학습 목표 · 준비와 완료 기준 | — | — | — |
 | 1.1 | 시작 전 점검 | Core 버전·서비스·에이전트 목록 확인, 갈림길(있음/없음), Core 업데이트 | office-pc01 Active, 대시보드 접속 | Core 업데이트 절차(재부팅 후 에이전트 결함 수정 판) |
-| 1.2 | Windows 실습 PC는 어디에 놓이는가 | 구성도 읽기: PC → VMware → Core VM → 컨테이너 → KVM → Windows, 업무망 10.20.70.10, IPS, Manager 1514 | 경로를 그림으로 설명할 수 있음 | — |
+| 1.2 | xOC Range에서 Windows 실습 PC의 위치 | 구성도 읽기: PC → VMware → Core VM → 컨테이너 → KVM → Windows, 업무망 10.20.70.10, IPS, Manager 1514 | 경로를 그림으로 설명할 수 있음 | — |
 | 1.3 | 중첩 가상화 켜기 | 호스트 메모리 무결성·하이퍼바이저 끄기, VMware VT-x 옵션, Core에서 `/dev/kvm` 확인 | `/dev/kvm`·`kvm_intel` 확인 | 오늘 겪은 경고 두 개(VT-x/EPT not supported, Module 'HV' power on failed) 화면 |
 | 1.4 | Windows 설치하기 | 단계 표 읽기, `sudo xoc windows install` 실행, 출력 9단계 읽기, `sudo xoc windows status`로 진행 보기 | `Windows practice PC is ready.` | 설치 소요 시간(실측 약 25분), 출력 원문 |
 | 1.5 | 설치 결과 확인 | `status`, Manager `agent_control -l`, Discover에서 `agent.name: office-win01` 첫 경보 | office-win01 Active, 경보 1건 이상 | 첫 경보의 규칙 번호 |

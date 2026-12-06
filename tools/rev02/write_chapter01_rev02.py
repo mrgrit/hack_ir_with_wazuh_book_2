@@ -14,7 +14,7 @@ b.section('머리말',
  p('1권에서는 웹 요청과 Linux 시스템의 인증·명령·파일 기록으로 침투 흔적을 조사했다. 2권의 조사 대상은 Windows PC이다. 로그온, 프로세스 실행, 서비스와 예약 작업, PowerShell, 보호 기능의 기록을 같은 방법으로 읽는다. 뒤쪽 장에서는 취약점·보안 설정·네트워크 경보를 묶어 대응 순서를 정한다.'),
  p('방법은 1권과 같다. 공격을 직접 실행하고, 그 공격이 남긴 기록을 원본과 Wazuh 경보에서 찾는다. 경보는 기록이 탐지 규칙과 일치했다는 뜻이다. 공격이 성공했는지는 원본 이벤트, 프로세스, 계정과 파일의 변경을 대조해야 알 수 있다.'),
  p('Windows 이벤트는 숫자 하나로 구분되지 않는다. 같은 이벤트 ID라도 채널과 공급자가 다르면 뜻이 다르다. 그래서 이 책은 이벤트를 읽을 때마다 컴퓨터 이름, 채널, 이벤트 ID, 기록 번호(EventRecordID), 시각을 함께 적는다.'),
- h('누구를 위한 책인가'),
+ h('대상 독자'),
  p('1권을 마쳤거나 Linux 터미널과 Wazuh 검색에 익숙한 독자를 기준으로 한다. Windows 관리 경험은 요구하지 않는다. PowerShell 명령은 처음 나올 때 목적과 구문을 설명한다. 2권을 마치면 독자는 다음을 할 수 있다.'),
  ul('Windows의 보안 이벤트와 Sysmon 이벤트에서 계정·프로세스·시각을 읽고 원본과 경보를 대조한다.','로그온, 지속화, PowerShell 악용, 로그 삭제를 실습 환경에서 재현하고 그 흔적이 남는 위치를 설명한다.','여러 출처의 경보를 묶어 사건의 순서와 대응 우선순위를 정한다.'),
  p('2026년 12월  전두용'),brk=True,level='chapter')
@@ -104,13 +104,13 @@ b.section('1.1  시작 전 점검',
  c('sha256sum -c $V.tar.gz.sha256\ntar -xzf $V.tar.gz\nsudo xoc update --source "$PWD/$V"','받은 파일을 검증하고 풀어서 Core를 업데이트한다.','sha256sum -c는 파일의 해시를 .sha256 파일의 값과 비교한다. tar -xzf는 gzip 압축 파일을 푼다. xoc update --source는 지정한 디렉터리의 소스로 설치본을 새로 만들고, 실패하면 이전 설치본으로 되돌린다.','첫 줄은 '+RELEASE+'.tar.gz: OK이다. OK가 아니면 풀지 말고 다시 받는다. 업데이트가 끝나면 status가 installed인 JSON이 나온다. 업데이트 중에는 Core의 서비스가 다시 시작되므로 Core 화면과 Wazuh가 몇 분 동안 응답하지 않는다.'),
  box('field','업데이트는 설치 전 상태를 /var/lib/xocrange/backups/에 저장한 뒤 진행한다. 그래도 큰 작업 전에는 VMware 스냅샷을 먼저 만든다. 업데이트가 끝나면 C01-01과 C01-03을 다시 실행해 같은 결과가 나오는지 확인한다.'))
 
-b.section('1.2  Windows 실습 PC는 어디에 놓이는가',
+b.section('1.2  xOC Range에서 Windows 실습 PC의 위치',
  p('Windows 실습 PC는 별도의 VMware VM이 아니다. Core VM 안의 Docker 컨테이너 xoc-windows01이 QEMU와 KVM으로 Windows 가상머신을 실행한다. KVM(Kernel-based Virtual Machine)은 Linux 커널의 하드웨어 가상화 기능이다. QEMU는 그 위에서 가상 하드웨어를 만들어 운영체제를 실행한다.'),
  fig('placement','도식 1-2. Windows 실습 PC가 실행되는 위치.'),
  p('Core VM 자체가 VMware 위의 가상머신이므로 그 안에서 다시 가상머신을 실행하려면 중첩 가상화(nested virtualization)가 필요하다. 이 설정은 1.3에서 켠다.'),
  h('이름과 주소'),
  p('같은 Windows 실습 PC를 계층마다 다른 이름으로 부른다. 조사할 때는 어느 계층의 이름인지 구분한다.'),
- table(['계층','이름·주소','어디에서 보이는가'],[
+ table(['계층','이름·주소','확인하는 곳'],[
  ['Docker 컨테이너','xoc-windows01','Core VM의 docker ps'],
  ['업무망 주소','10.20.70.10','방화벽·IPS 로그, 다른 업무망 장비'],
  ['Windows 컴퓨터 이름','OFFICE-WIN01','Windows 이벤트의 Computer 필드'],
