@@ -1,0 +1,7 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational'; Id=3; StartTime=$start } |
+  Where-Object Message -like '*DestinationPort: 8080*' | Sort-Object RecordId |
+  ForEach-Object {
+    $d = @{}
+    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    '{0} {1} {2}:{3} {4}' -f $_.RecordId,$d.UtcTime,$d.SourceIp,$d.SourcePort,$d.ProcessGuid
+  }

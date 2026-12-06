@@ -1,0 +1,4 @@
+grep -rh '"eventRecordID":"24189"' /var/ossec/logs/archives/ \
+  | grep office-win01 | head -n 1 | python3 -m json.tool \
+  | grep -E '"(eventID|grantedAccess|sourceImage|targetImage)"'
+exit

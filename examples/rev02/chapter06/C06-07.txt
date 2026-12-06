@@ -1,0 +1,3 @@
+$l = Get-Process lsass
+$l | Format-List Id,ProcessName,StartTime
+"Path=[$($l.Path)] Handle=[$($l.Handle)]"

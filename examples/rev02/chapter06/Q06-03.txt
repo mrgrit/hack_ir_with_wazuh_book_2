@@ -1,0 +1,1 @@
+rule.id:"119671" and data.transaction.remote_address:"10.20.70.10"

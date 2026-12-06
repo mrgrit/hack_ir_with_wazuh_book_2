@@ -1,0 +1,3 @@
+hostname
+$PID
+Get-Service WazuhSvc,Sysmon64 | Format-Table Name,Status,StartType

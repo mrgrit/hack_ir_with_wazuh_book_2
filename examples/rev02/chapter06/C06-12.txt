@@ -1,0 +1,2 @@
+grep -rhoa '10.20.70.10 - - [^{]*book2-ch06 HTTP/1.1.. 200 331' /var/ossec/logs/archives/ | sort -u
+exit

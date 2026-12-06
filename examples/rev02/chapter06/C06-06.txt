@@ -1,0 +1,6 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational'; Id=10 } -MaxEvents 200 |
+  ForEach-Object {
+    $d = @{}
+    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    '{0} {1}' -f (Split-Path $d.SourceImage -Leaf),$d.GrantedAccess
+  } | Group-Object | Sort-Object Count -Descending | Format-Table Count,Name -AutoSize

@@ -248,9 +248,49 @@ def chapter05():
     f.label((20,730,1480,880),'이름이 아니라 경로 · 서명 · 부모를 본다. 프로세스 번호는 재사용되므로 GUID로 잇는다.',36)
     f.save(5,'tree')
 
+def chapter06():
+    # 6-1 learning order
+    f=Figure(560)
+    steps=[('6.2','LSASS 보호\nRunAsPPL'),('6.3','LSASS 접근\nSysmon 10'),('6.4','반복 HTTP\nSysmon 3 · 웹'),('6.5','DNS 질의\nSysmon 22')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'6.1에서 센서 설정을 보고, 6.6에서 하나의 GUID로 잇고, 6.7에서 확인한다.',40);f.save(6,'roadmap')
+
+    # 6-2 access rights against protected lsass
+    f=Figure(900)
+    heads=['요청 권한','결과','Sysmon 10']
+    for j,hd in enumerate(heads):f.box((20+j*495,20,20+j*495+475,140),hd,3,30)
+    rows=[('0x1000\n제한된 정보 조회','허용\nStartTime 읽기','남음\n24189'),
+          ('0x1410\n정보 · 메모리 읽기','거부\n오류 5','없음'),
+          ('0x1fffff\n모든 권한','거부\n오류 5','없음')]
+    for i,(a,b,c) in enumerate(rows):
+        y=170+i*230
+        for j,t in enumerate((a,b,c)):f.box((20+j*495,y,20+j*495+475,y+205),t,i if j==0 else 3,30)
+    f.save(6,'access')
+
+    # 6-3 same source port on both sides
+    f=Figure(620)
+    f.box((20,60,470,330),'Windows 안\nSysmon 3\n172.30.70.2:50650',0,32)
+    f.box((525,60,975,330),'실습망\n주소만 바뀜\n포트 유지',1,32)
+    f.box((1030,60,1480,330),'web 서버\nModSecurity\n10.20.70.10:50650',2,32)
+    f.arrow((474,195),(521,195));f.arrow((979,195),(1026,195))
+    f.box((20,420,1480,580),'주소는 달라도 출발 포트가 같다 · 시각은 2초 어긋났다',3,32)
+    f.save(6,'port')
+
+    # 6-4 one process GUID ties the records
+    f=Figure(760)
+    f.box((20,40,1480,200),'관리자 PowerShell  ProcessId 8688\nProcessGuid {1b387ab5-5622-6b15-2901-…}',3,32)
+    items=[('4104\nGet-Process\n→ 91815'),('Sysmon 10\nlsass 0x1000\n경보 없음'),('Sysmon 3\n8080 세 번\n경보 없음'),('Sysmon 22\n이름 질의\n경보 없음')]
+    for i,t in enumerate(items):
+        x=20+i*372;f.arrow((x+160,204),(x+160,276));f.box((x,280,x+340,560),t,i%3,30)
+    f.label((20,590,1480,740),'Windows 경보는 91815 하나였다. 4104는 ProcessId로, Sysmon은 GUID로 잇는다.',36)
+    f.save(6,'guid')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
     chapter03();print('chapter 3 diagrams written')
     chapter04();print('chapter 4 diagrams written')
     chapter05();print('chapter 5 diagrams written')
+    chapter06();print('chapter 6 diagrams written')

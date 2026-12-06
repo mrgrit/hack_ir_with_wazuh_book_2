@@ -1,0 +1,6 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational'; Id=22; StartTime=$start } | Sort-Object RecordId |
+  ForEach-Object {
+    $d = @{}
+    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    '{0} {1} {2} {3} {4}' -f $_.RecordId,(Split-Path $d.Image -Leaf),$d.QueryName,$d.QueryStatus,$d.QueryResults
+  }

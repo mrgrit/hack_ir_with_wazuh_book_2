@@ -1,0 +1,4 @@
+grep -rh '"queryName":"office-pc"' /var/ossec/logs/archives/ \
+  | grep office-win01 | tail -n 1 | python3 -m json.tool \
+  | grep -E '"(eventID|eventRecordID|queryStatus|queryResults)"'
+exit

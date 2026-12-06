@@ -1,0 +1,2 @@
+Get-WinEvent -FilterHashtable @{ LogName='System'; ProviderName='Microsoft-Windows-Wininit'; Id=12 } -MaxEvents 1 |
+  Format-List TimeCreated,Id,Message

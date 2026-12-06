@@ -1,0 +1,4 @@
+$x = [xml](Get-Content C:\OEM\sysmon.xml -Raw)
+$x.Sysmon.EventFiltering.RuleGroup.ChildNodes |
+  Where-Object Name -in 'ProcessAccess','NetworkConnect','DnsQuery' |
+  ForEach-Object { '{0} {1} {2}' -f $_.Name,$_.onmatch,$_.ChildNodes.Count }

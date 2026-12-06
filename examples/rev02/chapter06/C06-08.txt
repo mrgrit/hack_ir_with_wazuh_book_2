@@ -1,0 +1,3 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational'; Id=10; StartTime=$start } |
+  Where-Object Message -like "*SourceProcessId: $PID*" |
+  Format-Table TimeCreated,RecordId -AutoSize

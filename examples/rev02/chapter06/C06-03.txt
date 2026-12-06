@@ -1,0 +1,3 @@
+Get-DnsClientServerAddress -AddressFamily IPv4 -InterfaceAlias Ethernet |
+  Format-Table InterfaceAlias,ServerAddresses
+$start = Get-Date

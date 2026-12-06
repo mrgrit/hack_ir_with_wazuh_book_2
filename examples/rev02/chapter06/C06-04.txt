@@ -1,0 +1,2 @@
+Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa' |
+  Format-List RunAsPPL,RunAsPPLBoot

@@ -1,0 +1,2 @@
+Resolve-DnsName -Name office-pc -Type A -DnsOnly | Format-Table Name,Type,IPAddress
+Resolve-DnsName -Name book2-ch06.invalid -Type A -DnsOnly -QuickTimeout
