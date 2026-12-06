@@ -324,6 +324,25 @@ def chapter07():
     f.label((20,580,1480,690),'탐지와 격리 사이에 21초가 있었다. 조치 결과는 1117로 본다.',36)
     f.save(7,'defender')
 
+def chapter08():
+    # 8-1 learning order
+    f=Figure(560)
+    steps=[('8.1','기준값\nOS · 업데이트'),('8.2','SCA 결과\n통과 · 실패'),('8.3','실패 항목과\n앞 장의 기록'),('8.4','고치고\n다시 점검')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'8.5에서 우선순위를 정하고, 8.6에서 되돌리고, 8.7에서 경보를 모은다.',40);f.save(8,'roadmap')
+
+    # 8-2 fix and verify
+    f=Figure(700)
+    steps=[('auditpol\n레지스트리','설정 변경'),('Security 4719\n→ 60112','정책 변경 기록'),('whoami\n→ 4688 3811','새 기록 확인'),('SCA 재점검\n→ 19010','failed → passed')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,40,x+320,320),a+'\n\n'+b,i%3,30)
+        if i<3:f.arrow((x+324,180),(x+368,180))
+    f.box((20,390,1480,560),'되돌리면 4719 Success removed → 60112, SCA 19011 passed → failed',3,30)
+    f.label((20,580,1480,690),'고친 것은 기록과 재점검 결과, 두 가지로 확인한다.',36)
+    f.save(8,'fix')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
@@ -332,3 +351,4 @@ if __name__=='__main__':
     chapter05();print('chapter 5 diagrams written')
     chapter06();print('chapter 6 diagrams written')
     chapter07();print('chapter 7 diagrams written')
+    chapter08();print('chapter 8 diagrams written')

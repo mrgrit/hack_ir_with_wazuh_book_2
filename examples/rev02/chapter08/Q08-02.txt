@@ -1,0 +1,1 @@
+agent.name:"office-win01" and rule.id:(92205 or 92066 or 92021 or 92031)

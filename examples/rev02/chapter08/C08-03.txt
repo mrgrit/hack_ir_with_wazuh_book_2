@@ -1,0 +1,2 @@
+grep -n '<vulnerability-detection>' /var/ossec/etc/ossec.conf
+exit

@@ -1,0 +1,6 @@
+$t8 = Get-Date
+$k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit'
+auditpol /set /subcategory:"Process Creation" /success:enable
+New-ItemProperty -Path $k -Name ProcessCreationIncludeCmdLine_Enabled -Value 1 -PropertyType DWord -Force |
+  Format-List ProcessCreationIncludeCmdLine_Enabled
+auditpol /get /subcategory:"Process Creation"

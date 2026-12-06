@@ -1,0 +1,2 @@
+Get-ComputerInfo -Property OsName,OSDisplayVersion,OsBuildNumber,OsInstallDate,OsLastBootUpTime | Format-List
+Get-HotFix | Sort-Object InstalledOn | Format-Table HotFixID,Description,InstalledOn -AutoSize

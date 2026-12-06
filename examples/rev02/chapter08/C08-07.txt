@@ -1,0 +1,2 @@
+(Get-WinEvent -ListLog Security).MaximumSizeInBytes / 1KB
+Test-Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\EventLog\Security'

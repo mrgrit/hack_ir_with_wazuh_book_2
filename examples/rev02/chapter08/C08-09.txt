@@ -1,0 +1,1 @@
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4719; StartTime=$t8 } | Format-List TimeCreated,RecordId

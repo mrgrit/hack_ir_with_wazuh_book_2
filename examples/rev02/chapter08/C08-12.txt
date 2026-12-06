@@ -1,0 +1,4 @@
+auditpol /set /subcategory:"Process Creation" /success:disable
+Remove-ItemProperty -Path $k -Name ProcessCreationIncludeCmdLine_Enabled
+auditpol /get /subcategory:"Process Creation"
+Restart-Service WazuhSvc

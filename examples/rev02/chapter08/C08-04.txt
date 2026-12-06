@@ -1,0 +1,3 @@
+Get-Content 'C:\Program Files (x86)\ossec-agent\ossec.conf' | Select-String -Pattern '<sca>' -Context 0,5 |
+  Select-Object -First 1 | ForEach-Object { $_.Line; $_.Context.PostContext }
+Get-ChildItem 'C:\Program Files (x86)\ossec-agent\ruleset\sca' | Format-Table Name,Length

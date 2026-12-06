@@ -1,0 +1,8 @@
+whoami /user
+Start-Sleep -Seconds 2
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4688; StartTime=$t8 } | Where-Object Message -like '*whoami*' |
+  ForEach-Object {
+    $d = @{}
+    ([xml]$_.ToXml()).Event.EventData.Data | ForEach-Object { $d[$_.Name] = $_.'#text' }
+    '{0} {1} {2} {3}' -f $_.RecordId,$d.NewProcessId,$d.ParentProcessName,$d.CommandLine
+  }

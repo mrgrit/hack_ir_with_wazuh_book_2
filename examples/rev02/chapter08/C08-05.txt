@@ -1,0 +1,3 @@
+auditpol /get /subcategory:"Process Creation"
+(Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit').ProcessCreationIncludeCmdLine_Enabled
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4688 } -ErrorAction SilentlyContinue | Measure-Object | Format-List Count
