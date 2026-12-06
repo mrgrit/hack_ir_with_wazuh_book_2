@@ -1,0 +1,3 @@
+$dir = 'C:\Windows\Temp\book2_ch05'
+$start = Get-Date
+New-Item -ItemType Directory -Path $dir | Format-List FullName,CreationTime

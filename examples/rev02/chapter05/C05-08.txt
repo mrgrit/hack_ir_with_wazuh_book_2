@@ -1,0 +1,3 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational'; Id=1; StartTime=$start } |
+  Where-Object Message -like '*-EncodedCommand*' |
+  Format-Table TimeCreated,RecordId -AutoSize

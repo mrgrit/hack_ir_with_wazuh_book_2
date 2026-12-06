@@ -1,0 +1,4 @@
+Test-Path C:\Windows\Temp\book2_ch05
+Test-Path 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+Get-MpComputerStatus |
+  Format-List RealTimeProtectionEnabled,IsTamperProtected,AntivirusSignatureVersion

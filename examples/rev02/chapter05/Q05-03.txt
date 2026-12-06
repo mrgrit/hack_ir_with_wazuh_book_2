@@ -1,0 +1,1 @@
+rule.id:"31101" and data.srcip:"10.20.70.10"

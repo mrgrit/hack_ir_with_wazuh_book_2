@@ -206,8 +206,51 @@ def chapter04():
     f.box((20,660,1480,840),'Details의 프로그램이 실행되었다는 뜻이 아니다 · 실행은 Sysmon 1로 확인',3,32)
     f.save(4,'registry')
 
+def chapter05():
+    # 5-1 learning order
+    f=Figure(560)
+    steps=[('5.2','인코딩 명령\nSysmon 1 · 4104'),('5.3','다운로드 실행\nSysmon 3 · 웹 로그'),('5.4','스크립트 블록\n4104 · ProcessId'),('5.5 · 5.6','certutil\nWINWORD · cmd')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'5.1에서 기준값을 보고, 5.7에서 한 번에 찾고, 5.8에서 원상복구한다.',40);f.save(5,'roadmap')
+
+    # 5-2 what each record shows
+    f=Figure(1040)
+    heads=['','Sysmon 1\nCommandLine','4104\nScriptBlockText','Wazuh 경보']
+    rows=[('-EncodedCommand','Base64 문자열\nVwByAGkA…','복원된 명령\nWrite-Output …','92057 · 12\n91809 · 10'),
+          ('IEX 다운로드','명령 줄 그대로\nDownloadString(…)','같은 문장','91837 · 4\n웹 31101 · 5'),
+          ('-Command { }','PowerShell이 만든\n-encodedCommand','원래 블록\n수준 Warning','92057 · 12\n4104 경보 없음')]
+    for j,hd in enumerate(heads):
+        if hd:f.box((20+j*370,20,20+j*370+350,140),hd,3,30)
+    for i,(a,b,c,d) in enumerate(rows):
+        y=170+i*285
+        f.box((20,y,370,y+255),a,i%3,32)
+        for j,t in enumerate((b,c,d)):f.box((390+j*370,y,390+j*370+350,y+255),t,3,28)
+    f.save(5,'layers')
+
+    # 5-3 address on each side of NAT
+    f=Figure(620)
+    f.box((20,60,470,330),'Windows 안\nSysmon 3 SourceIp\n172.30.70.2',0,32)
+    f.box((525,60,975,330),'실습망\nIPS 허용 규칙\n:8080만',1,32)
+    f.box((1030,60,1480,330),'web 서버\nApache 접근 로그\n10.20.70.10',2,32)
+    f.arrow((474,195),(521,195));f.arrow((979,195),(1026,195))
+    f.box((20,420,1480,580),'같은 연결이 양쪽에서 다른 주소로 보인다 · 시각과 포트 8080으로 잇는다',3,32)
+    f.save(5,'nat')
+
+    # 5-4 process tree with GUIDs
+    f=Figure(900)
+    f.box((20,40,1480,220),'powershell.exe  ProcessId 8688\n{1b387ab5-5622-6b15-2901-…}',3,32)
+    f.arrow((750,224),(750,276))
+    f.box((20,280,1480,460),'WINWORD.EXE  ProcessId 7312  (Sysmon 1 23437)\nC:\\Windows\\Temp\\book2_ch05 · Company -',1,32)
+    f.arrow((750,464),(750,516))
+    f.box((20,520,1480,700),'cmd.exe  ProcessId 4916  (Sysmon 1 23439)\nParentProcessGuid {…-9a03-…} = WINWORD',2,32)
+    f.label((20,730,1480,880),'이름이 아니라 경로 · 서명 · 부모를 본다. 프로세스 번호는 재사용되므로 GUID로 잇는다.',36)
+    f.save(5,'tree')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
     chapter03();print('chapter 3 diagrams written')
     chapter04();print('chapter 4 diagrams written')
+    chapter05();print('chapter 5 diagrams written')

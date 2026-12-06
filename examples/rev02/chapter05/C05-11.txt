@@ -1,0 +1,3 @@
+Get-WinEvent -FilterHashtable @{ LogName='Microsoft-Windows-Sysmon/Operational'; Id=3; StartTime=$start } |
+  Where-Object Message -like '*DestinationPort: 8080*' |
+  Format-List TimeCreated,RecordId,Message

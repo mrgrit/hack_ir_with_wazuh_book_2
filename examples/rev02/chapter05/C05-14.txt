@@ -1,0 +1,4 @@
+grep -rh '"eventRecordID":"1678"' /var/ossec/logs/archives/ \
+  | grep office-win01 | grep '"eventID":"4104"' \
+  | head -n 1 | python3 -m json.tool
+exit

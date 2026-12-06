@@ -1,0 +1,2 @@
+Get-ChildItem -LiteralPath $dir | Select-Object FullName,Length | Format-Table -AutoSize
+Get-Process WINWORD -ErrorAction SilentlyContinue | Select-Object Id,Path

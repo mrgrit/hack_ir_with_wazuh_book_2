@@ -1,0 +1,5 @@
+Remove-Item -LiteralPath $dir
+Test-Path -LiteralPath $dir
+Get-Service WazuhSvc,Sysmon64 | Format-Table Name,Status
+Get-MpComputerStatus | Format-List RealTimeProtectionEnabled,IsTamperProtected
+Get-ExecutionPolicy -List
