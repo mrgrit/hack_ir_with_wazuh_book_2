@@ -1,0 +1,3 @@
+printf '%s\n' Book2Wrong1 Book2Wrong2 Book2Wrong3 \
+  Book2Wrong4 Book2Wrong5 > pw-five.txt
+hydra -l victim -P pw-five.txt -t 1 rdp://127.0.0.1:13389

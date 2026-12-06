@@ -1,0 +1,2 @@
+kill <C02-16의_PID>
+ss -ltn | grep 13389

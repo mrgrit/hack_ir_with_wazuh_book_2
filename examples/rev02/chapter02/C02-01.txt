@@ -1,0 +1,2 @@
+net.exe accounts
+auditpol.exe /get /subcategory:"Logon","Account Lockout"

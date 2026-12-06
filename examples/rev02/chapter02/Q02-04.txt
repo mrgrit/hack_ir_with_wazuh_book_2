@@ -1,0 +1,2 @@
+agent.name:"office-win01" and data.win.system.eventID:"4624"
+  and data.win.eventdata.logonType:"10"

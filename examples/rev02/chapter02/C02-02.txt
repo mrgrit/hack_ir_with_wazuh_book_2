@@ -1,0 +1,5 @@
+$pw = Read-Host -Prompt "victim password" -AsSecureString
+New-LocalUser -Name victim -Password $pw `
+  -Description "Book 2 chapter 2 practice account"
+Add-LocalGroupMember -SID S-1-5-32-555 -Member victim
+Get-LocalGroupMember -SID S-1-5-32-555

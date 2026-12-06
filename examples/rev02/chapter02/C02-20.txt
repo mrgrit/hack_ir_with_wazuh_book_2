@@ -1,0 +1,4 @@
+net.exe accounts /lockoutduration:10
+net.exe accounts /lockoutwindow:10
+net.exe accounts /lockoutthreshold:10
+net.exe accounts

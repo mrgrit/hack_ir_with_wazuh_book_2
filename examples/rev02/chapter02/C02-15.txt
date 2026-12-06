@@ -1,0 +1,5 @@
+quser.exe
+Get-WinEvent -FilterHashtable @{
+  LogName='Microsoft-Windows-TerminalServices-LocalSessionManager/Operational';
+  StartTime=(Get-Date).AddMinutes(-30) } |
+  Format-Table TimeCreated,Id -AutoSize

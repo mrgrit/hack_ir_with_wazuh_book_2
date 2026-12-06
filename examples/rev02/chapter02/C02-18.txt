@@ -1,0 +1,4 @@
+cd ~
+rm book2-ch02/pw-two.txt book2-ch02/users-three.txt \
+  book2-ch02/pw-five.txt
+rmdir book2-ch02

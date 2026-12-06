@@ -1,0 +1,3 @@
+xvfb-run -a timeout --foreground --signal=INT 90s \
+  xfreerdp3 /v:127.0.0.1:13389 /u:victim \
+  /from-stdin:force /cert:tofu

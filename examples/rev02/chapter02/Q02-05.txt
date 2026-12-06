@@ -1,0 +1,3 @@
+(agent.name:"office-pc01" and data.srcip:"10.20.30.202") or
+(agent.name:"office-win01" and data.win.eventdata.targetUserName:"victim"
+  and data.win.system.eventID:("4625" or "4740" or "4624"))

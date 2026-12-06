@@ -1,0 +1,4 @@
+ssh -f -N -o ExitOnForwardFailure=yes \
+  -o ServerAliveInterval=30 \
+  -L 13389:10.20.70.10:3389 \
+  -p 2222 student@10.20.30.1

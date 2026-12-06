@@ -1,0 +1,3 @@
+ls ~/.config/freerdp/server/
+rm ~/.config/freerdp/server/127.0.0.1_13389.pem
+ssh-keygen -R "[10.20.30.1]:2222"

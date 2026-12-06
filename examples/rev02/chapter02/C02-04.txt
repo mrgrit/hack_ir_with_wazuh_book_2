@@ -1,0 +1,3 @@
+mkdir ~/book2-ch02
+cd ~/book2-ch02
+pwd

@@ -106,5 +106,40 @@ def chapter01():
         if i<3:f.arrow((210,y+204),(210,y+256))
     f.save(1,'no-result')
 
+def chapter02():
+    # 2-1 learning order
+    f=Figure(560)
+    steps=[('2.1~2.3','경로 · 계정\n터널'),('2.4~2.5','암호 오류\n없는 계정'),('2.6','계정 잠금\n4740'),('2.7~2.8','원격 로그온\n기록 잇기')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,40)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'2.9에서 잠금 정책과 실습 파일을 원상복구한다.',40);f.save(2,'roadmap')
+
+    # 2-2 the tunnel path
+    f=Figure(1020)
+    f.label((20,20,1480,100),'외부망 10.20.30.0/24',36,align='left')
+    f.box((20,110,460,360),'공격 단말\n10.20.30.202\nHydra · xfreerdp3\n127.0.0.1:13389',0,34)
+    f.box((540,110,980,360),'방화벽\n10.20.30.1:2222\nDNAT → 10.20.70.21:22',1,34)
+    f.arrow((464,235),(536,235));f.label((20,380,740,480),'SSH 터널\nIPS 검사를 거친다',32)
+    f.label((20,500,1480,580),'업무망 10.20.70.0/24',36,align='left')
+    f.box((540,590,980,840),'office-pc01\n10.20.70.21:22\nsshd · 터널 출구',2,34)
+    f.box((1060,590,1480,840),'OFFICE-WIN01\n10.20.70.10:3389\nRDP',0,34)
+    f.arrow((760,364),(760,586));f.arrow((984,715),(1056,715))
+    f.label((20,860,1480,1000),'Windows는 터널 출구 office-pc01에서 온 연결로 기록한다.\n방화벽에는 외부망에서 3389로 가는 규칙이 없다.',34)
+    f.save(2,'tunnel')
+
+    # 2-3 what each record shows
+    f=Figure(900)
+    rows=[('기록','출발지로 남는 값','공격 단말을 가리키는 값'),
+          ('office-pc01\nauth.log · 5715','10.20.30.202\n(공격 단말)','data.srcip'),
+          ('Windows 4625\n(유형 3)','IpAddress\n10.20.70.21','WorkstationName\nattacker'),
+          ('Windows 4740','—','Caller Computer Name\nattacker'),
+          ('Windows 4624\n(유형 10)','IpAddress\n10.20.70.21','없음\n(이름은 OFFICE-WIN01)')]
+    for i,(a,b,c) in enumerate(rows):
+        y=20+i*172;col=3 if i==0 else i%3
+        f.box((20,y,460,y+152),a,col,32);f.box((480,y,940,y+152),b,3,32);f.box((960,y,1480,y+152),c,3,30)
+    f.save(2,'sources')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
+    chapter02();print('chapter 2 diagrams written')

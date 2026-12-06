@@ -1,0 +1,2 @@
+agent.name:"office-win01" and data.win.system.eventID:"4625"
+  and data.win.eventdata.subStatus:"0xc0000064"

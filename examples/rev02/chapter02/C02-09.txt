@@ -1,0 +1,10 @@
+$f = @{ LogName='Security'; Id=4625;
+  StartTime=(Get-Date).AddMinutes(-30) }
+Get-WinEvent -FilterHashtable $f | ForEach-Object {
+  $x = [xml]$_.ToXml(); $d = @{}
+  $x.Event.EventData.Data |
+    ForEach-Object { $d[$_.Name] = $_.'#text' }
+  [pscustomobject]@{ Time=$_.TimeCreated; Rec=$_.RecordId;
+    User=$d.TargetUserName; Sub=$d.SubStatus;
+    Type=$d.LogonType; Wks=$d.WorkstationName;
+    Ip=$d.IpAddress } } | Format-Table -AutoSize
