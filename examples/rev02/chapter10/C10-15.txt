@@ -1,0 +1,3 @@
+printf '%s\n' Book2Bad1 Book2Bad2 Book2Bad3 Book2Bad4 Book2Bad5 \
+  Book2Bad6 Book2Bad7 Book2Bad8 Book2Bad9 Book2Bad10 > pw-ten.txt
+timeout 120 hydra -l book2_nouser -P pw-ten.txt -t 1 ssh://10.20.30.1:2222

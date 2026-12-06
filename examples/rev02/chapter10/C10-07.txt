@@ -1,0 +1,3 @@
+auditpol /set /subcategory:"Process Creation" /success:enable
+Get-WinEvent -FilterHashtable @{ LogName='Security'; Id=4719; StartTime=$t10 } |
+  Format-Table RecordId,TimeCreated -AutoSize

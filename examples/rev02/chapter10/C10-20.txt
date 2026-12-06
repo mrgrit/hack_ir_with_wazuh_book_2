@@ -1,0 +1,2 @@
+Get-Service WazuhSvc,Sysmon64,WinDefend | Format-Table Name,Status
+auditpol /get /subcategory:"Process Creation"

@@ -360,6 +360,35 @@ def chapter09():
     f.label((20,580,1480,690),'경보는 조사를 시작하는 신호다. 판정은 근거를 모아 내린다.',36)
     f.save(9,'basis')
 
+K10_GAP='약 28분'
+
+def chapter10():
+    # 10-1 learning order
+    f=Figure(560)
+    steps=[('10.1','기준값\n연결 · 대응 설정'),('10.2','정상 중지\n506 · 503'),('10.3','비정상 종료\n504'),('10.4','자동 대응\n5712 → 차단')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'10.5에서 자동 대응의 위험을 보고, 10.6에서 되돌리고 경보를 모은다.',40);f.save(10,'roadmap')
+
+    # 10-2 stop and kill
+    f=Figure(700)
+    f.box((20,40,730,330),'Stop-Service · 정상 중지\n에이전트가 "멈춘다"를 알린다\n506 바로 · Disconnected 바로',0,30)
+    f.box((770,40,1480,330),'Stop-Process · 비정상 종료\n아무것도 알리지 못한다\n'+K10_GAP+' 뒤 504 · 그동안 Active',1,30)
+    f.box((20,390,1480,560),'멈춘 동안 생긴 기록(4719 4046)은 다시 시작해도 수집되지 않는다',3,30)
+    f.label((20,580,1480,690),'경보가 없다는 것과 수집이 끊겼다는 것을 구분한다.',36)
+    f.save(10,'outage')
+
+    # 10-3 active response flow
+    f=Figure(700)
+    steps=[('5710 × 8\n2분 안','없는 계정 실패'),('5712 · 수준 10','무차별 대입'),('wazuh-execd\nfirewall-drop','office-pc01에서 실행'),('iptables DROP\n180초','10.20.30.202')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,40,x+320,320),a+'\n\n'+b,i%3,30)
+        if i<3:f.arrow((x+324,180),(x+368,180))
+    f.box((20,390,1480,560),'180초 뒤 delete · 규칙이 지워진다 · 651 · 652 경보는 없다(로그를 수집하지 않음)',3,30)
+    f.label((20,580,1480,690),'차단은 경보가 아니라 대상 PC의 iptables와 실행 기록으로 확인한다.',36)
+    f.save(10,'ar')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
@@ -370,3 +399,4 @@ if __name__=='__main__':
     chapter07();print('chapter 7 diagrams written')
     chapter08();print('chapter 8 diagrams written')
     chapter09();print('chapter 9 diagrams written')
+    chapter10();print('chapter 10 diagrams written')

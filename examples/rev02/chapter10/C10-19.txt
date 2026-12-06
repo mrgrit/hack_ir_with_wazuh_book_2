@@ -1,0 +1,2 @@
+rm -f pw-ten.txt hydra.restore
+ls

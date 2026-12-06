@@ -1,0 +1,1 @@
+/var/ossec/bin/agent_control -i 002 | grep -E 'Status|Last keep'

@@ -1,0 +1,1 @@
+agent.name:"office-win01" and data.win.system.channel:"Security" and data.win.system.eventRecordID:(4045 or 4046 or 4047 or 4048)

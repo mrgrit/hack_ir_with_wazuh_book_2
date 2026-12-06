@@ -1,0 +1,2 @@
+sudo docker exec -it \
+  xoc-core-security-path-office-pc-1 /bin/bash

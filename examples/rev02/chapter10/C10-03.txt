@@ -1,0 +1,2 @@
+Get-Content 'C:\Program Files (x86)\ossec-agent\ossec.conf' | Select-String -Pattern '<notify_time>' -Context 0,2 |
+  ForEach-Object { $_.Line.Trim(); $_.Context.PostContext.Trim() }

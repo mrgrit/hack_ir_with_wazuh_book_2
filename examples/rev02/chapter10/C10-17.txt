@@ -1,0 +1,2 @@
+iptables -S INPUT
+sed -n 's/^\(.\{19\}\).*"command":"\([a-z_]*\)".*/\1 \2/p' /var/ossec/logs/active-responses.log

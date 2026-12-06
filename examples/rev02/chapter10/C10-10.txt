@@ -1,0 +1,6 @@
+$k10 = Get-Date
+Stop-Process -Name wazuh-agent -Force
+Start-Sleep 3
+Get-Service WazuhSvc | Format-Table Name,Status
+Get-WinEvent -FilterHashtable @{ LogName='System'; ProviderName='Service Control Manager'; StartTime=$k10 } |
+  Format-Table Id,RecordId,TimeCreated,Message -AutoSize -Wrap
