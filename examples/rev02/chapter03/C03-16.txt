@@ -1,0 +1,2 @@
+Remove-Variable cred
+Get-PSDrive B3 -ErrorAction SilentlyContinue

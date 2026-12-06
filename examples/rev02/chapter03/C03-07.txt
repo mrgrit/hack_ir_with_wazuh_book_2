@@ -1,0 +1,4 @@
+$f = @{ LogName='Security'; Id=4648,4624,4634;
+  StartTime=(Get-Date).AddMinutes(-10) }
+Get-WinEvent -FilterHashtable $f | Sort-Object RecordId |
+  Format-Table TimeCreated,Id,RecordId -AutoSize

@@ -1,0 +1,2 @@
+Get-PSDrive B3 -ErrorAction SilentlyContinue
+net.exe use

@@ -1,0 +1,3 @@
+Get-Service Seclogon,LanmanServer,LanmanWorkstation |
+  Format-Table Name,Status,StartType
+net.exe share

@@ -1,0 +1,3 @@
+Remove-LocalUser -Name victim
+Get-LocalUser | Format-Table Name,Enabled -AutoSize
+Get-LocalGroupMember -SID S-1-5-32-555

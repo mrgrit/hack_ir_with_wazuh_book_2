@@ -1,0 +1,4 @@
+auditpol.exe /get /subcategory:"Logon","Logoff","Special Logon",
+  "User Account Management","Security Group Management",
+  "Audit Policy Change"
+Get-MpComputerStatus | Format-List RealTimeProtectionEnabled,IsTamperProtected

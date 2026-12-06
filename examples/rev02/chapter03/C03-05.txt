@@ -1,0 +1,2 @@
+New-PSDrive -Name B3 -PSProvider FileSystem `
+  -Root '\\127.0.0.1\C$' -Credential $cred

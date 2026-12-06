@@ -1,0 +1,5 @@
+$logon = '{0CCE9215-69AE-11D9-BED3-505054503030}'
+auditpol.exe /set /subcategory:$logon /success:disable
+auditpol.exe /get /subcategory:$logon
+auditpol.exe /set /subcategory:$logon /success:enable
+auditpol.exe /get /subcategory:$logon

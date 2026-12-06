@@ -1,0 +1,3 @@
+$handle = [IntPtr]::Zero
+[BookLogon]::LogonUserW('fakeadmin','CORP','',9,3,[ref]$handle)
+[BookLogon]::CloseHandle($handle)

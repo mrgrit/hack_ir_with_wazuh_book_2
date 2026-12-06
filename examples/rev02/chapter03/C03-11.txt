@@ -1,0 +1,3 @@
+$created = New-LocalUser -Name 'book2_ch03' -NoPassword `
+  -Disabled -Description 'Book chapter03 temporary lab'
+$created | Format-List Name,Enabled,SID

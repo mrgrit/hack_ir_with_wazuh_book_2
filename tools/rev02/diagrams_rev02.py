@@ -140,6 +140,40 @@ def chapter02():
         f.box((20,y,460,y+152),a,col,32);f.box((480,y,940,y+152),b,3,32);f.box((960,y,1480,y+152),c,3,30)
     f.save(2,'sources')
 
+def chapter03():
+    # 3-1 learning order
+    f=Figure(560)
+    steps=[('3.1~3.3','명시적 자격 증명\n4648 · 유형 3'),('3.4~3.5','유형 9\n경보 수준'),('3.6','계정 · 그룹\n4720 · 4732'),('3.7','감사 정책\n4719')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,36)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'3.8에서 실습 계정과 연결을 원상복구한다.',40);f.save(3,'roadmap')
+
+    # 3-2 one credential use, three records
+    f=Figure(980)
+    f.box((20,40,520,300),'Docker 세션\nLogonId 0x3A5CF\n관리자 PowerShell',0,34)
+    f.box((980,40,1480,300),'victim 자격 증명\nGet-Credential',1,34)
+    f.box((440,400,1060,620),'4648\n명시적 자격 증명 사용\nSubject Docker → victim',2,32)
+    f.arrow((270,304),(540,396));f.arrow((1230,304),(960,396))
+    f.box((20,720,700,940),'4624 유형 3 · NTLM\nvictim 네트워크 로그온',0,32)
+    f.box((800,720,1480,940),'C$ 접근 거부\n인증 성공과 권한은 별개',3,32)
+    f.arrow((640,624),(400,716));f.arrow((860,624),(1100,716))
+    f.save(3,'explicit')
+
+    # 3-3 linking account and group records by SID
+    f=Figure(900)
+    rows=[('이벤트','이 계정을 가리키는 필드','값'),
+          ('4720 계정 생성','TargetSid','…-1002'),
+          ('4738 계정 변경','TargetSid','…-1002'),
+          ('4732 그룹 추가','MemberSid\n그룹은 TargetSid S-1-5-32-544','…-1002'),
+          ('4733 그룹 제거','MemberSid','…-1002'),
+          ('4726 계정 삭제','TargetSid','…-1002')]
+    for i,(a,b,c) in enumerate(rows):
+        y=20+i*142;col=3 if i==0 else i%3
+        f.box((20,y,440,y+124),a,col,32);f.box((460,y,1140,y+124),b,3,28 if i==3 else 32);f.box((1160,y,1480,y+124),c,3,32)
+    f.save(3,'sid-chain')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
+    chapter03();print('chapter 3 diagrams written')
