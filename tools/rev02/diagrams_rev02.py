@@ -173,7 +173,41 @@ def chapter03():
         f.box((20,y,440,y+124),a,col,32);f.box((460,y,1140,y+124),b,3,28 if i==3 else 32);f.box((1160,y,1480,y+124),c,3,32)
     f.save(3,'sid-chain')
 
+def chapter04():
+    # 4-1 learning order
+    f=Figure(560)
+    steps=[('4.1','기준값 · 감사\n4697 · 4698'),('4.2','서비스\n7045 · 4697'),('4.3','예약 작업\n4698 · Sysmon 1'),('4.4','Run 값\nSysmon 13')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,36)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'4.5에서 현재 상태를 조회하고 4.6에서 원상복구한다.',40);f.save(4,'roadmap')
+
+    # 4-2 registration, execution, current state
+    f=Figure(1040)
+    heads=['','등록 기록','실행 기록','현재 상태']
+    rows=[('서비스','7045 · 4697\nSysmon 13 ImagePath','없음\nSTOPPED · 1077','Win32_Service'),
+          ('예약 작업','4698\n작업 XML','Sysmon 1\n부모 Schedule','Get-ScheduledTask'),
+          ('Run 값','Sysmon 13\nSetValue','다음 로그온 때\n(이번에는 없음)','Get-ItemProperty')]
+    for j,hd in enumerate(heads):
+        if hd:f.box((20+j*370,20,20+j*370+350,140),hd,3,34)
+    for i,(a,b,c,d) in enumerate(rows):
+        y=170+i*285
+        f.box((20,y,370,y+255),a,i%3,36)
+        for j,t in enumerate((b,c,d)):f.box((390+j*370,y,390+j*370+350,y+255),t,3,28)
+    f.save(4,'layers')
+
+    # 4-3 who wrote, where, what
+    f=Figure(880)
+    f.box((20,40,470,300),'값을 쓴 프로세스\nImage\nreg.exe · Docker',0,32)
+    f.box((525,40,975,300),'바뀐 위치\nTargetObject\nHKU\\<SID>\\…\\Run',1,32)
+    f.box((1030,40,1480,300),'저장된 명령\nDetails\n…_missing.exe',2,32)
+    f.arrow((474,170),(521,170));f.arrow((979,170),(1026,170))
+    f.box((20,420,1480,600),'Sysmon 13 한 건 = 누가(Image) 어디에(TargetObject) 무엇을(Details) 썼다',3,32)
+    f.box((20,660,1480,840),'Details의 프로그램이 실행되었다는 뜻이 아니다 · 실행은 Sysmon 1로 확인',3,32)
+    f.save(4,'registry')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
     chapter03();print('chapter 3 diagrams written')
+    chapter04();print('chapter 4 diagrams written')
