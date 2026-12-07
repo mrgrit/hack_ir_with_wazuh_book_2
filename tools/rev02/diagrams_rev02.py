@@ -389,6 +389,44 @@ def chapter10():
     f.label((20,580,1480,690),'차단은 경보가 아니라 대상 PC의 iptables와 실행 기록으로 확인한다.',36)
     f.save(10,'ar')
 
+def chapter11():
+    # 11-1 learning order
+    f=Figure(560)
+    steps=[('11.1','센서 위치\nfw · IPS · WAF'),('11.2','요청 세 개\n200 · 000 · 403'),('11.3','한 주소 찾기\n네 필드 · 26건'),('11.4~11.5','ATT&CK 태그\n일일 고위험')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'11.6에서 이 장의 경보를 모으고 점검표를 채운다.',40);f.save(11,'roadmap')
+
+    # 11-2 sensor path
+    f=Figure(700)
+    steps=[('공격 단말\n10.20.30.202','curl'),('fw\nnftables','110001'),('ips\nSuricata -q 0','110020 · 86601'),('web\nWAF · Apache','119672 · 110007')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,40,x+320,320),a+'\n\n'+b,i%3,30)
+        if i<3:f.arrow((x+324,180),(x+368,180))
+    f.box((20,390,1480,560),'모든 기록 → Wazuh(xoc-c1 이벤트 110000번대 + 원본 로그의 기본 규칙)',3,30)
+    f.label((20,580,1480,690),'요청 하나가 장비마다 따로 기록된다. 출발지 필드 이름도 다르다.',36)
+    f.save(11,'sensors')
+
+    # 11-3 where each request stopped
+    f=Figure(700)
+    f.box((20,40,480,330),'요청 1 · 정상\n\nfw → IPS → WAF 경고\n→ Apache 200',0,30)
+    f.box((520,40,980,330),'요청 2 · IPS 표식\n\nfw → IPS drop\nweb 기록 없음 · 000',1,30)
+    f.box((1020,40,1480,330),'요청 3 · SQL 삽입\n\nfw → IPS 통과\n→ WAF 차단 · 403',2,30)
+    f.box((20,390,1480,560),'한쪽 기록이 비어 있다고 일이 없었던 것은 아니다',3,30)
+    f.label((20,580,1480,690),'막힌 곳 뒤의 장비에는 기록이 없다.',36)
+    f.save(11,'trace')
+
+    # 11-4 daily review funnel
+    f=Figure(700)
+    steps=[('수준 10 이상\n474건','하루'),('rule.id로 묶기\n80710 = 420','한 규칙이 90%'),('규칙 · 시각\n다섯 분류','환경 · 계획 · 실습'),('담당 · 기한\n다음 조치','일일 관제 기록')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,40,x+320,320),a+'\n\n'+b,i%3,30)
+        if i<3:f.arrow((x+324,180),(x+368,180))
+    f.box((20,390,1480,560),'수준 7의 차단 경보(110020 · 119672)는 출발지별로 따로 센다',3,30)
+    f.label((20,580,1480,690),'규칙을 끄기 전에 왜 났는지부터 확인한다.',36)
+    f.save(11,'daily')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
@@ -400,3 +438,4 @@ if __name__=='__main__':
     chapter08();print('chapter 8 diagrams written')
     chapter09();print('chapter 9 diagrams written')
     chapter10();print('chapter 10 diagrams written')
+    chapter11();print('chapter 11 diagrams written')

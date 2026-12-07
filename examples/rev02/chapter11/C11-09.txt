@@ -1,0 +1,2 @@
+grep 10.20.30.202 /var/log/suricata/eve.json | tail -n 1 |
+  grep -oE '"(timestamp|src_ip|dest_port|action|signature)":"?[^,"]*'

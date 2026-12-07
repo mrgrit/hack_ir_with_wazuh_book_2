@@ -1,0 +1,1 @@
+rule.mitre.id:* and rule.id:(31164 or 30411)

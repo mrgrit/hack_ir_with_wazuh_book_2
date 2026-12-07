@@ -1,0 +1,2 @@
+curl -s -o /dev/null -w '%{http_code} %{time_total}\n' --max-time 5 \
+  -H 'X-Xoc-Probe: ips-block' http://10.20.32.80:8080/
