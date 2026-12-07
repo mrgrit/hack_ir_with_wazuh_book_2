@@ -1,0 +1,24 @@
+GET wazuh-alerts-*/_search
+{
+  "size": 0,
+  "query": { "bool": { "filter": [
+    { "range": { "timestamp": {
+        "gte": "2026-11-28T00:00:00+09:00",
+        "lt": "2026-12-07T22:00:00+09:00" } } }
+  ] } },
+  "aggs": {
+    "addr": { "filters": { "filters": {
+      "agent_ip": { "exists": { "field": "agent.ip" } },
+      "srcip": { "exists": { "field": "data.srcip" } },
+      "src_ip": { "exists": { "field": "data.src_ip" } },
+      "win": { "exists": {
+        "field": "data.win.eventdata.ipAddress" } },
+      "net": { "exists": {
+        "field": "data.network.source.ip" } },
+      "modsec": { "exists": {
+        "field": "data.transaction.remote_address" } },
+      "ar": { "exists": {
+        "field": "data.parameters.alert.data.srcip" } }
+    } } }
+  }
+}

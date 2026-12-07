@@ -480,6 +480,18 @@ def chapter13():
     f.label((20,580,1480,690),'기준값을 정답을 본 뒤 고르면 평가가 부풀려진다.',36)
     f.save(13,'score')
 
+def appendix():
+    out=ROOT/'assets/figures/rev02/appendix';out.mkdir(parents=True,exist_ok=True)
+    # A-1 where a missing record stops
+    f=Figure(760)
+    st=[('원본','Windows 채널\nauth.log · eve.json'),('에이전트','WazuhSvc\nlocalfile · 연결'),('Manager','siem 컨테이너\n디코더 · 규칙'),('인덱서','wazuh-alerts-*\n적재 · 자료형'),('화면','Discover\n기간 · 필터')]
+    for i,(a,b) in enumerate(st):
+        x=10+i*298;f.box((x,40,x+262,330),a+'\n\n'+b,i%3,26)
+        if i<4:f.arrow((x+264,185),(x+296,185))
+    f.box((20,390,1480,560),'앞에서부터 확인한다. 기록이 처음 사라진 곳이 원인이다',3,32)
+    f.label((20,580,1480,740),'예: 10장 4046은 원본에 있고 archives에 없다 → 에이전트 중지 구간.\n6장 Sysmon 22는 원본에 없다 → 같은 창의 DNS 캐시.',32)
+    f.im.save(out/'check-path.png')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
@@ -494,3 +506,4 @@ if __name__=='__main__':
     chapter11();print('chapter 11 diagrams written')
     chapter12();print('chapter 12 diagrams written')
     chapter13();print('chapter 13 diagrams written')
+    appendix();print('appendix diagrams written')

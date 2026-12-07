@@ -1,0 +1,46 @@
+{
+  "took": 47,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 10000,
+      "relation": "gte"
+    },
+    "max_score": null,
+    "hits": []
+  },
+  "aggregations": {
+    "addr": {
+      "meta": {},
+      "buckets": {
+        "agent_ip": {
+          "doc_count": 2450
+        },
+        "ar": {
+          "doc_count": 0
+        },
+        "modsec": {
+          "doc_count": 154819
+        },
+        "net": {
+          "doc_count": 721850
+        },
+        "src_ip": {
+          "doc_count": 77
+        },
+        "srcip": {
+          "doc_count": 996
+        },
+        "win": {
+          "doc_count": 17
+        }
+      }
+    }
+  }
+}
