@@ -193,7 +193,7 @@ b.section('8장 정리',
 b.section('8장 참고 자료',
  h('[1] xOC Range Core 릴리스'),
  p('이 장의 실측에 쓴 Core 릴리스이다. 8장을 위해 Core를 바꾸지 않았다.'),
- link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_book1/releases'),
+ link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_release/releases'),
  h('[2] Wazuh 규칙'),
  p('19005 · 19010 · 19011은 SCA 규칙(0570-sca_rules.xml), 60112는 Windows 보안 로그 규칙, 67027은 4688 규칙이다. siem 컨테이너의 /var/ossec/ruleset/rules/에서 규칙 ID로 찾는다.'))
 

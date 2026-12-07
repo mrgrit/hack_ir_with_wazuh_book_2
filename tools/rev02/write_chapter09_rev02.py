@@ -157,7 +157,7 @@ b.section('9장 정리',
 b.section('9장 참고 자료',
  h('[1] xOC Range Core 릴리스'),
  p('이 장의 실측에 쓴 Core 릴리스이다. 9장을 위해 Core를 바꾸지 않았다.'),
- link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_book1/releases'),
+ link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_release/releases'),
  h('[2] Wazuh 규칙과 목록'),
  p('513은 0015-ossec_rules.xml, 553 · 554는 0015-ossec_rules.xml의 syscheck 규칙, 87105는 0490-virustotal_rules.xml이다. rootcheck 목록은 siem 컨테이너의 /var/ossec/etc/shared/default/win_malware_rcl.txt이다.'))
 

@@ -1,7 +1,7 @@
 mkdir -p ~/xoc-release
 cd ~/xoc-release
 V=xocrange-core-20261205-6625b74
-U=https://github.com/mrgrit/hack_ir_book1/\
+U=https://github.com/mrgrit/hack_ir_release/\
 releases/download/core-20261205-6625b74
 curl -fLO $U/$V.tar.gz
 curl -fLO $U/$V.tar.gz.sha256

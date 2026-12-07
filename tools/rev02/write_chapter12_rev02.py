@@ -176,7 +176,7 @@ b.section('12장 정리',
 b.section('12장 참고 자료',
  h('[1] xOC Range Core 릴리스'),
  p('이 장의 실측에 쓴 Core 릴리스이다. 12장을 위해 Core를 바꾸지 않았다. 열흘치 경보는 1~11장 실습과 Core의 운영 기록이다.'),
- link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_book1/releases'),
+ link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_release/releases'),
  h('[2] 요청 원문과 응답'),
  p('D12-01~06의 요청 원문은 tools/rev02/chapter12_requests.py, 응답은 examples/rev02/chapter12/devtools-*.txt에 있다. 측정 기록은 editorial/rev02/chapter12-measure.md이다.'))
 

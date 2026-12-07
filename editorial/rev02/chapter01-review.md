@@ -5,7 +5,7 @@
 ## 기준
 
 - xOC Range Core 커밋 6625b74 (`rev02_common.CORE_COMMIT`). 설치본 source_digest가 릴리스 RELEASE.json과 같음을 Core에서 확인했다.
-- 릴리스 파일: `mrgrit/hack_ir_book1` 릴리스 `core-20261205-6625b74`, `xocrange-core-20261205-6625b74.tar.gz`(17,791,354바이트), SHA-256 `f7fe7ea6…66773`.
+- 릴리스 파일: `mrgrit/hack_ir_release` 릴리스 `core-20261205-6625b74`, `xocrange-core-20261205-6625b74.tar.gz`(17,791,354바이트), SHA-256 `f7fe7ea6…66773`.
 - 집필 원칙: `mrgrit/mrgrit_skills` technical-book-writing/SKILL.md (2026-12-06 반영).
 
 ## 측정 실행

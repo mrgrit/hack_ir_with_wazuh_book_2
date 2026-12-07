@@ -97,10 +97,10 @@ b.section('1.1  시작 전 점검',
  h('Core 업데이트'),
  p('Windows 실습 PC 설치 명령 xoc windows와 Windows의 시계 설정은 '+RELEASE+' 판에 들어 있다. 1권을 마친 Core에는 이 명령이 없으므로 Core를 업데이트한다. 업데이트 파일은 릴리스 파일로 받는다. 릴리스 파일은 Core 소스의 한 커밋을 묶은 압축 파일(.tar.gz)과 그 SHA-256 값을 적은 파일(.sha256)이다. 같은 커밋에서는 항상 같은 파일이 만들어지므로 SHA-256 값으로 받은 파일이 책과 같은지 확인할 수 있다.'),
  table(['항목','값'],[
- ['릴리스 저장소','github.com/mrgrit/hack_ir_book1'],
+ ['릴리스 저장소','github.com/mrgrit/hack_ir_release'],
  ['파일 이름',RELEASE+'.tar.gz'],
  ['SHA-256',RELEASE_SHA]],[30,97]),
- c('mkdir -p ~/xoc-release\ncd ~/xoc-release\nV='+RELEASE+'\nU=https://github.com/mrgrit/hack_ir_book1/\\\nreleases/download/'+RELEASE_TAG+'\ncurl -fLO $U/$V.tar.gz\ncurl -fLO $U/$V.tar.gz.sha256','릴리스 파일과 SHA-256 파일을 받는다.','mkdir -p는 디렉터리를 만들고, 이미 있으면 그대로 둔다. cd는 그 디렉터리로 이동한다. V와 U는 파일 이름과 주소를 담는 셸 변수이다. curl의 -f는 서버 오류를 실패로 처리하고, -L은 GitHub의 이동 응답을 따라가며, -O는 주소의 파일 이름으로 저장한다.','~/xoc-release에 두 파일이 생긴다. ls -l로 .tar.gz의 크기가 0이 아닌지 본다.'),
+ c('mkdir -p ~/xoc-release\ncd ~/xoc-release\nV='+RELEASE+'\nU=https://github.com/mrgrit/hack_ir_release/\\\nreleases/download/'+RELEASE_TAG+'\ncurl -fLO $U/$V.tar.gz\ncurl -fLO $U/$V.tar.gz.sha256','릴리스 파일과 SHA-256 파일을 받는다.','mkdir -p는 디렉터리를 만들고, 이미 있으면 그대로 둔다. cd는 그 디렉터리로 이동한다. V와 U는 파일 이름과 주소를 담는 셸 변수이다. curl의 -f는 서버 오류를 실패로 처리하고, -L은 GitHub의 이동 응답을 따라가며, -O는 주소의 파일 이름으로 저장한다.','~/xoc-release에 두 파일이 생긴다. ls -l로 .tar.gz의 크기가 0이 아닌지 본다.'),
  c('sha256sum -c $V.tar.gz.sha256\ntar -xzf $V.tar.gz\nsudo xoc update --source "$PWD/$V"','받은 파일을 검증하고 풀어서 Core를 업데이트한다.','sha256sum -c는 파일의 해시를 .sha256 파일의 값과 비교한다. tar -xzf는 gzip 압축 파일을 푼다. xoc update --source는 지정한 디렉터리의 소스로 설치본을 새로 만들고, 실패하면 이전 설치본으로 되돌린다.','첫 줄은 '+RELEASE+'.tar.gz: OK이다. OK가 아니면 풀지 말고 다시 받는다. 업데이트가 끝나면 status가 installed인 JSON이 나온다. 업데이트 중에는 Core의 서비스가 다시 시작되므로 Core 화면과 Wazuh가 몇 분 동안 응답하지 않는다.'),
  box('field','업데이트는 설치 전 상태를 /var/lib/xocrange/backups/에 저장한 뒤 진행한다. 그래도 큰 작업 전에는 VMware 스냅샷을 먼저 만든다. 업데이트가 끝나면 C01-01과 C01-03을 다시 실행해 같은 결과가 나오는지 확인한다.'))
 

@@ -175,7 +175,7 @@ b.section('10장 정리',
 b.section('10장 참고 자료',
  h('[1] xOC Range Core 릴리스'),
  p('이 장의 실측에 쓴 Core 릴리스이다. 10장을 위해 Core를 바꾸지 않았다. firewall-drop 설정은 Core에 들어 있다.'),
- link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_book1/releases'),
+ link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_release/releases'),
  h('[2] Wazuh 규칙'),
  p('503 · 504 · 506은 0015-ossec_rules.xml, 5710 · 5712 · 5758은 0095-sshd_rules.xml, 651 · 652는 0015-ossec_rules.xml의 active response 규칙이다.'))
 

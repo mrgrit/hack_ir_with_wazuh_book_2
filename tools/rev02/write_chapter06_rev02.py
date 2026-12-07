@@ -197,7 +197,7 @@ b.section('6장 정리',
 b.section('6장 참고 자료',
  h('[1] xOC Range Core 릴리스'),
  p('이 장의 실측에 쓴 Core 릴리스이다. 6장을 위해 Core를 바꾸지 않았다.'),
- link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_book1/releases'),
+ link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_release/releases'),
  h('[2] Sysmon'),
  link('Microsoft Learn · Sysmon','https://learn.microsoft.com/sysinternals/downloads/sysmon'))
 

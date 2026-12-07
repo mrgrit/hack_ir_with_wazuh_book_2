@@ -187,7 +187,7 @@ b.section('11장 정리',
 b.section('11장 참고 자료',
  h('[1] xOC Range Core 릴리스'),
  p('이 장의 실측에 쓴 Core 릴리스이다. 11장을 위해 Core를 바꾸지 않았다. 표식 규칙(/etc/xoc/probe.rules)과 센서 수집은 Core에 들어 있다.'),
- link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_book1/releases'),
+ link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_release/releases'),
  h('[2] Wazuh 규칙'),
  p('110000번대는 /var/ossec/etc/xoc-rules/xoc-c1.xml, 119670~119672는 xoc-native.xml, 86601은 0475-suricata_rules.xml, 31164는 0245-web_rules.xml, 30411은 0250-apache_rules.xml, 80710은 0365-auditd_rules.xml이다.'))
 

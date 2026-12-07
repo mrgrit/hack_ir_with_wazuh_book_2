@@ -183,7 +183,7 @@ b.section('7장 정리',
 b.section('7장 참고 자료',
  h('[1] xOC Range Core 릴리스'),
  p('이 장의 실측에 쓴 Core 릴리스이다. 7장을 위해 Core를 바꾸지 않았다.'),
- link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_book1/releases'),
+ link('xOC Range Core 릴리스 · '+RELEASE,'https://github.com/mrgrit/hack_ir_release/releases'),
  h('[2] Wazuh 규칙'),
  p('63103 · 63104는 Windows 이벤트 로그 규칙, 62123 · 62124 · 62151 · 62152 · 62154는 Defender 규칙이다. siem 컨테이너의 /var/ossec/ruleset/rules/에서 규칙 ID로 찾는다.'))
 
