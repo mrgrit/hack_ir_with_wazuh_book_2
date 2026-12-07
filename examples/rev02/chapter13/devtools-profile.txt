@@ -1,0 +1,68 @@
+{
+  "took": 3,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 152,
+      "relation": "eq"
+    },
+    "max_score": null,
+    "hits": []
+  },
+  "aggregations": {
+    "lv5": {
+      "doc_count": 37,
+      "max_level": {
+        "value": 10
+      },
+      "rules": {
+        "doc_count_error_upper_bound": 0,
+        "sum_other_doc_count": 0,
+        "buckets": [
+          {
+            "key": "110020",
+            "doc_count": 14
+          },
+          {
+            "key": "5710",
+            "doc_count": 9
+          },
+          {
+            "key": "119671",
+            "doc_count": 3
+          },
+          {
+            "key": "119672",
+            "doc_count": 3
+          },
+          {
+            "key": "30411",
+            "doc_count": 3
+          },
+          {
+            "key": "31164",
+            "doc_count": 2
+          },
+          {
+            "key": "31508",
+            "doc_count": 1
+          },
+          {
+            "key": "5503",
+            "doc_count": 1
+          },
+          {
+            "key": "5712",
+            "doc_count": 1
+          }
+        ]
+      }
+    }
+  }
+}

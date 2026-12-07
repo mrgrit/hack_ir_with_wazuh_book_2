@@ -454,6 +454,32 @@ def chapter12():
     f.label((20,580,1480,690),'집계 결과 옆에 기간 · 분모 · 누락 건수를 함께 적는다.',36)
     f.save(12,'aggs')
 
+def chapter13():
+    # 13-1 learning order
+    f=Figure(560)
+    steps=[('13.1','세션 연결\n근거 등급'),('13.2~13.3','IP 점수\n수준 높은 규칙'),('13.4','시간 지표\n수준 제곱 합'),('13.5','라벨로 평가\n정밀도 · 재현율')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'점수는 조사 순서를 정하는 도구이다. 판정은 원문으로 한다.',40);f.save(13,'roadmap')
+
+    # 13-2 evidence grades
+    f=Figure(700)
+    g=[('직접','원문에 출발지 ·\n계정이 있다\n5715 10.20.30.202'),('연결','세션 근거로 잇는다\nattacker ·\n10.20.70.21'),('후보','시각 · 호스트만\n맞는다\n5715 10.20.30.21'),('미귀속','이을 근거가 없다\n4738 · net accounts')]
+    for i,(a,b) in enumerate(g):
+        x=20+i*372;f.box((x,40,x+320,330),a+'\n\n'+b,i%3,30)
+    f.box((20,390,1480,560),'시간상 가까움은 후보까지다. 세션 · 계정 · 이름이 이어져야 연결이다',3,30)
+    f.label((20,580,1480,690),'미귀속 기록은 지우지 않고 근거와 함께 남긴다.',36)
+    f.save(13,'grades')
+
+    # 13-3 score model
+    f=Figure(700)
+    f.box((20,40,720,330),'단계 점수\n\n가장 깊은 확인 단계 하나\n공격 시도 10 · 인증 시도 14 · 접근 30',0,30)
+    f.box((780,40,1480,330),'부가 점수\n\n최대 수준 · 규칙 종류\n차단 50건 이상 · 업무 외 비율',1,30)
+    f.box((20,390,1480,560),'합계(상한 100)로 조사 순서를 정한다. 미확인 입력은 0이 아니라 미확인이다',3,30)
+    f.label((20,580,1480,690),'기준값을 정답을 본 뒤 고르면 평가가 부풀려진다.',36)
+    f.save(13,'score')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
@@ -467,3 +493,4 @@ if __name__=='__main__':
     chapter10();print('chapter 10 diagrams written')
     chapter11();print('chapter 11 diagrams written')
     chapter12();print('chapter 12 diagrams written')
+    chapter13();print('chapter 13 diagrams written')

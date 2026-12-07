@@ -1,0 +1,152 @@
+{
+  "took": 4,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 129,
+      "relation": "eq"
+    },
+    "max_score": null,
+    "hits": []
+  },
+  "aggregations": {
+    "rules": {
+      "doc_count_error_upper_bound": 0,
+      "sum_other_doc_count": 0,
+      "buckets": [
+        {
+          "key": "92058",
+          "doc_count": 56,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 56
+              }
+            ]
+          }
+        },
+        {
+          "key": "61618",
+          "doc_count": 38,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 38
+              }
+            ]
+          }
+        },
+        {
+          "key": "92213",
+          "doc_count": 23,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 23
+              }
+            ]
+          }
+        },
+        {
+          "key": "92900",
+          "doc_count": 4,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 4
+              }
+            ]
+          }
+        },
+        {
+          "key": "60154",
+          "doc_count": 2,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "61638",
+          "doc_count": 2,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "92057",
+          "doc_count": 2,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 2
+              }
+            ]
+          }
+        },
+        {
+          "key": "31115",
+          "doc_count": 1,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "xoc-manager",
+                "doc_count": 1
+              }
+            ]
+          }
+        },
+        {
+          "key": "62123",
+          "doc_count": 1,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "took": 6,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 493,
+      "relation": "eq"
+    },
+    "max_score": null,
+    "hits": []
+  },
+  "aggregations": {
+    "rules": {
+      "doc_count_error_upper_bound": 0,
+      "sum_other_doc_count": 20,
+      "buckets": [
+        {
+          "key": "19007",
+          "doc_count": 349,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 349
+              }
+            ]
+          }
+        },
+        {
+          "key": "92205",
+          "doc_count": 33,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 33
+              }
+            ]
+          }
+        },
+        {
+          "key": "61618",
+          "doc_count": 30,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 30
+              }
+            ]
+          }
+        },
+        {
+          "key": "80710",
+          "doc_count": 24,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "xoc-manager",
+                "doc_count": 24
+              }
+            ]
+          }
+        },
+        {
+          "key": "62154",
+          "doc_count": 19,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 19
+              }
+            ]
+          }
+        },
+        {
+          "key": "62102",
+          "doc_count": 18,
+          "host": {
+            "doc_count_error_upper_bound": 0,
+            "sum_other_doc_count": 0,
+            "buckets": [
+              {
+                "key": "office-win01",
+                "doc_count": 18
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "risk": {
+      "value": 29247
+    }
+  }
+}

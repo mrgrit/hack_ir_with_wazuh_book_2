@@ -1,0 +1,19 @@
+GET wazuh-alerts-*/_search
+{
+  "size": 0,
+  "query": { "bool": { "filter": [
+    { "range": { "timestamp": {
+        "gte": "2026-12-05T20:00:00+09:00",
+        "lt": "2026-12-05T21:00:00+09:00" } } },
+    { "range": { "rule.level": { "gte": 5 } } }
+  ] } },
+  "aggs": {
+    "risk": { "sum": { "script": {
+      "source": "def v = doc['rule.level'].value; v * v"
+    } } },
+    "rules": {
+      "terms": { "field": "rule.id", "size": 6 },
+      "aggs": {
+        "host": { "terms": { "field": "agent.name" } } } }
+  }
+}

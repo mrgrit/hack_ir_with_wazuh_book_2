@@ -1,0 +1,64 @@
+{
+  "took": 21,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 4394,
+      "relation": "eq"
+    },
+    "max_score": null,
+    "hits": []
+  },
+  "aggregations": {
+    "hours": {
+      "buckets": [
+        {
+          "key_as_string": "2026-12-05T20:00:00.000+09:00",
+          "key": 1796468400000,
+          "doc_count": 493,
+          "risk": {
+            "value": 29247
+          }
+        },
+        {
+          "key_as_string": "2026-12-05T21:00:00.000+09:00",
+          "key": 1796472000000,
+          "doc_count": 398,
+          "risk": {
+            "value": 25261
+          }
+        },
+        {
+          "key_as_string": "2026-12-07T03:00:00.000+09:00",
+          "key": 1796580000000,
+          "doc_count": 312,
+          "risk": {
+            "value": 19227
+          }
+        },
+        {
+          "key_as_string": "2026-12-05T19:00:00.000+09:00",
+          "key": 1796464800000,
+          "doc_count": 180,
+          "risk": {
+            "value": 16272
+          }
+        },
+        {
+          "key_as_string": "2026-12-07T21:00:00.000+09:00",
+          "key": 1796644800000,
+          "doc_count": 242,
+          "risk": {
+            "value": 13152
+          }
+        }
+      ]
+    }
+  }
+}

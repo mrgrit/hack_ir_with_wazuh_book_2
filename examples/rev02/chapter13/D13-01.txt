@@ -1,0 +1,13 @@
+GET wazuh-alerts-*/_search
+{
+  "size": 0,
+  "query": { "bool": { "filter": [
+    { "range": { "timestamp": {
+        "gte": "2026-11-28T00:00:00+09:00",
+        "lt": "2026-12-07T22:00:00+09:00" } } },
+    { "range": { "rule.level": { "gte": 5 } } }
+  ] } },
+  "aggs": {
+    "src": { "terms": { "field": "data.srcip", "size": 10 } }
+  }
+}

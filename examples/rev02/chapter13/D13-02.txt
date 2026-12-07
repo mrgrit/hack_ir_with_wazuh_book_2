@@ -1,0 +1,21 @@
+GET wazuh-alerts-*/_search
+{
+  "size": 0,
+  "query": { "bool": { "filter": [
+    { "range": { "timestamp": {
+        "gte": "2026-11-28T00:00:00+09:00",
+        "lt": "2026-12-07T22:00:00+09:00" } } },
+    { "multi_match": { "query": "10.20.30.202", "fields": [
+        "data.network.source.ip", "data.src_ip",
+        "data.srcip", "data.transaction.remote_address",
+        "data.win.eventdata.ipAddress" ] } }
+  ] } },
+  "aggs": {
+    "lv5": {
+      "filter": { "range": { "rule.level": { "gte": 5 } } },
+      "aggs": {
+        "max_level": { "max": { "field": "rule.level" } },
+        "rules": {
+          "terms": { "field": "rule.id", "size": 20 } } } }
+  }
+}
