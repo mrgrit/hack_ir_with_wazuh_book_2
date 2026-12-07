@@ -1,0 +1,44 @@
+{
+  "indices": [
+    "wazuh-alerts-4.x-2026.12.05",
+    "wazuh-alerts-4.x-2026.12.06",
+    "wazuh-alerts-4.x-2026.12.07"
+  ],
+  "fields": {
+    "data": {
+      "object": {
+        "type": "object",
+        "searchable": false,
+        "aggregatable": false
+      }
+    },
+    "rule": {
+      "object": {
+        "type": "object",
+        "searchable": false,
+        "aggregatable": false
+      }
+    },
+    "data.srcip": {
+      "keyword": {
+        "type": "keyword",
+        "searchable": true,
+        "aggregatable": true
+      }
+    },
+    "rule.level": {
+      "long": {
+        "type": "long",
+        "searchable": true,
+        "aggregatable": true
+      }
+    },
+    "timestamp": {
+      "date": {
+        "type": "date",
+        "searchable": true,
+        "aggregatable": true
+      }
+    }
+  }
+}

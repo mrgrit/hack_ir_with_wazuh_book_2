@@ -1,0 +1,189 @@
+{
+  "took": 4,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 10,
+      "relation": "eq"
+    },
+    "max_score": null,
+    "hits": [
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "bba1c2861ec020a68dbca1a4fb1b594e4bc14ed96f8f0c9db4883d23dabfdfec",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:41:48.856+0000"
+        },
+        "sort": [
+          1796589708856
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "c61fa54ff1589d5351c780323bbbd39df7890e6f76f251ab470550f5c7a5e0ec",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:41:48.898+0000"
+        },
+        "sort": [
+          1796589708898
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "b600d761ea6f4b3b783d27841d1e8681f45f1394e270aaae373ab6595ea7e7d8",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:41:48.898+0000"
+        },
+        "sort": [
+          1796589708898
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "57ef17d18b2540b6b72719004141d197f98e352ce36d1c62fe36d7ada84edf58",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:41:52.857+0000"
+        },
+        "sort": [
+          1796589712857
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "d0b0c9d32699178b4aad799b3717a84d3d56a8fcc659c8fd3a37df4cff888388",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:41:56.858+0000"
+        },
+        "sort": [
+          1796589716858
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "d6a10780b591fc383bcd9b4ab7f055ce5daf6fbcb795fc132899d6d06c56f52f",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:41:58.858+0000"
+        },
+        "sort": [
+          1796589718858
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "7c31bf90904ebfc73dd249c47906d271b7f31332448f22c8448409b4480c45ef",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:42:00.858+0000"
+        },
+        "sort": [
+          1796589720858
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "9658f691190f97a4c2602cecac7c3fe682c1a00a91e415f5460876125c8711d0",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5712"
+          },
+          "timestamp": "2026-12-06T20:42:02.859+0000"
+        },
+        "sort": [
+          1796589722859
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "8223199454a9037ce9fe44f1fca55de7adb0704b82c6dbe8d2b864b2921f2bcd",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:42:06.859+0000"
+        },
+        "sort": [
+          1796589726859
+        ]
+      },
+      {
+        "_index": "wazuh-alerts-4.x-2026.12.06",
+        "_id": "22b6fe063e0e4e12169ba13d2c90d77cb7725ac9563a971647da62761843cc38",
+        "_score": null,
+        "_source": {
+          "data": {
+            "srcuser": "book2_nouser"
+          },
+          "rule": {
+            "id": "5710"
+          },
+          "timestamp": "2026-12-06T20:42:06.900+0000"
+        },
+        "sort": [
+          1796589726900
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "took": 2,
+  "timed_out": false,
+  "_shards": {
+    "total": 3,
+    "successful": 3,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 152,
+      "relation": "eq"
+    },
+    "max_score": null,
+    "hits": []
+  },
+  "aggregations": {
+    "hours": {
+      "buckets": [
+        {
+          "key_as_string": "2026-12-06T15:00:00.000+09:00",
+          "key": 1796536800000,
+          "doc_count": 6
+        },
+        {
+          "key_as_string": "2026-12-06T17:00:00.000+09:00",
+          "key": 1796544000000,
+          "doc_count": 10
+        },
+        {
+          "key_as_string": "2026-12-07T05:00:00.000+09:00",
+          "key": 1796587200000,
+          "doc_count": 60
+        },
+        {
+          "key_as_string": "2026-12-07T21:00:00.000+09:00",
+          "key": 1796644800000,
+          "doc_count": 76
+        }
+      ]
+    }
+  }
+}

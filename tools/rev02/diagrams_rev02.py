@@ -427,6 +427,33 @@ def chapter11():
     f.label((20,580,1480,690),'규칙을 끄기 전에 왜 났는지부터 확인한다.',36)
     f.save(11,'daily')
 
+def chapter12():
+    # 12-1 learning order
+    f=Figure(560)
+    steps=[('12.1','기간과 모집단\n2,684,294건'),('12.2','한 주소 찾기\n네 필드 · 152건'),('12.3','주소 없는 기록\n계정 · 이름 피벗'),('12.4~12.5','Dev Tools 집계\n규칙 · 시간')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,50,x+320,340),a+'\n\n'+b,i%3,34)
+        if i<3:f.arrow((x+324,195),(x+368,195))
+    f.label((20,380,1480,530),'12.6에서 한 주소의 기록을 표 한 장으로 정리한다.',40);f.save(12,'roadmap')
+
+    # 12-2 pivot chain
+    f=Figure(700)
+    steps=[('공격 단말\n10.20.30.202','IP 네 필드\n152건'),('office-pc01\nstudent 로그인','5715 · 17:14'),('터널 출구\n10.20.70.21','Windows 주소\n14건'),('Workstation\nattacker','4625 · 4624\n13건')]
+    for i,(a,b) in enumerate(steps):
+        x=20+i*372;f.box((x,40,x+320,320),a+'\n\n'+b,i%3,30)
+        if i<3:f.arrow((x+324,180),(x+368,180))
+    f.box((20,390,1480,560),'주소가 바뀌는 곳에서는 계정 · 시각 · 이름으로 다음 기록을 찾는다',3,30)
+    f.label((20,580,1480,690),'IP 하나로 찾은 152건에는 Windows 기록이 없다.',36)
+    f.save(12,'pivot')
+
+    # 12-3 filter and aggregation
+    f=Figure(700)
+    f.box((20,40,720,330),'필터\n\n조건에 맞는 문서를 고른다\nDiscover 검색 · _count',0,30)
+    f.box((780,40,1480,330),'집계\n\n고른 문서를 묶어 센다\nterms · cardinality · date_histogram',1,30)
+    f.box((20,390,1480,560),'terms는 상위 size개만 돌려준다. 나머지는 sum_other_doc_count에 있다',3,30)
+    f.label((20,580,1480,690),'집계 결과 옆에 기간 · 분모 · 누락 건수를 함께 적는다.',36)
+    f.save(12,'aggs')
+
 if __name__=='__main__':
     chapter01();print('chapter 1 diagrams written')
     chapter02();print('chapter 2 diagrams written')
@@ -439,3 +466,4 @@ if __name__=='__main__':
     chapter09();print('chapter 9 diagrams written')
     chapter10();print('chapter 10 diagrams written')
     chapter11();print('chapter 11 diagrams written')
+    chapter12();print('chapter 12 diagrams written')
